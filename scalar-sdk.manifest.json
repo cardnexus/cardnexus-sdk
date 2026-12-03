@@ -1,7 +1,7 @@
 {
   "name": "CardNexusPublicApi",
   "slug": "cardNexusPublicApi",
-  "generatorVersion": "0.46.2",
+  "generatorVersion": "0.48.0",
   "servers": [
     "https://public-api.cardnexus.com/v1"
   ],
