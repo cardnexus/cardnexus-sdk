@@ -391,6 +391,7 @@ export interface CardProduct {
     | 'Holographic'
     | 'Embossed'
     | 'Holofoil'
+    | 'Gold Stamp'
   >;
   /**
    * Current market prices keyed by finish — up to three blocks per finish: `cardmarket` (EUR) and `tcgplayer` (USD) market values, which need the `market-values` data permission, and `cardnexus` (listings live on the CardNexus marketplace). Only finishes with pricing data are present — missing keys mean there's no price for that finish yet. An empty object means the card has no pricing data at all.
@@ -455,7 +456,7 @@ export namespace CardProduct {
      */
     listingCount: number;
     /**
-     * The cheapest of the five cheapest matching copies that qualifies, compared on `priceEur`. `null` when none qualifies.
+     * The cheapest of the five cheapest matching copies that qualifies, compared on `priceEur`. A regular copy goes before a signed, altered, misprinted, artist proof or serialized one, whatever their prices. `null` when none qualifies.
      */
     cheapest: Availability.Cheapest | null;
   }
@@ -514,7 +515,8 @@ export namespace CardProduct {
         | 'Serialized Gold'
         | 'Holographic'
         | 'Embossed'
-        | 'Holofoil';
+        | 'Holofoil'
+        | 'Gold Stamp';
       /**
        * The card's condition. `null` for a graded card, whose grade replaces the condition scale.
        */
@@ -523,6 +525,10 @@ export namespace CardProduct {
        * The card's language, as an ISO 639 code.
        */
       language: string | null;
+      /**
+       * What makes this copy one of a kind: signed, altered, misprint, artist proof or serialized. `null` for a regular copy.
+       */
+      uniqueKinds: Array<'signed' | 'altered' | 'misprint' | 'artist-proof' | 'serialized'> | null;
       /**
        * The seller behind this listing.
        */
@@ -850,7 +856,7 @@ export namespace SealedProduct {
      */
     listingCount: number;
     /**
-     * The cheapest of the five cheapest matching copies that qualifies, compared on `priceEur`. `null` when none qualifies.
+     * The cheapest of the five cheapest matching copies that qualifies, compared on `priceEur`. A regular copy goes before a signed, altered, misprinted, artist proof or serialized one, whatever their prices. `null` when none qualifies.
      */
     cheapest: Availability.Cheapest | null;
   }
@@ -909,7 +915,8 @@ export namespace SealedProduct {
         | 'Serialized Gold'
         | 'Holographic'
         | 'Embossed'
-        | 'Holofoil';
+        | 'Holofoil'
+        | 'Gold Stamp';
       /**
        * The card's condition. `null` for a graded card, whose grade replaces the condition scale.
        */
@@ -918,6 +925,10 @@ export namespace SealedProduct {
        * The card's language, as an ISO 639 code.
        */
       language: string | null;
+      /**
+       * What makes this copy one of a kind: signed, altered, misprint, artist proof or serialized. `null` for a regular copy.
+       */
+      uniqueKinds: Array<'signed' | 'altered' | 'misprint' | 'artist-proof' | 'serialized'> | null;
       /**
        * The seller behind this listing.
        */
@@ -1033,6 +1044,7 @@ export interface CardProductDetail {
     | 'Holographic'
     | 'Embossed'
     | 'Holofoil'
+    | 'Gold Stamp'
   >;
   /**
    * Current market prices keyed by finish — up to three blocks per finish: `cardmarket` (EUR) and `tcgplayer` (USD) market values, which need the `market-values` data permission, and `cardnexus` (listings live on the CardNexus marketplace). Only finishes with pricing data are present — missing keys mean there's no price for that finish yet. An empty object means the card has no pricing data at all.
@@ -1093,7 +1105,7 @@ export namespace CardProductDetail {
      */
     listingCount: number;
     /**
-     * The cheapest of the five cheapest matching copies that qualifies, compared on `priceEur`. `null` when none qualifies.
+     * The cheapest of the five cheapest matching copies that qualifies, compared on `priceEur`. A regular copy goes before a signed, altered, misprinted, artist proof or serialized one, whatever their prices. `null` when none qualifies.
      */
     cheapest: Availability.Cheapest | null;
   }
@@ -1152,7 +1164,8 @@ export namespace CardProductDetail {
         | 'Serialized Gold'
         | 'Holographic'
         | 'Embossed'
-        | 'Holofoil';
+        | 'Holofoil'
+        | 'Gold Stamp';
       /**
        * The card's condition. `null` for a graded card, whose grade replaces the condition scale.
        */
@@ -1161,6 +1174,10 @@ export namespace CardProductDetail {
        * The card's language, as an ISO 639 code.
        */
       language: string | null;
+      /**
+       * What makes this copy one of a kind: signed, altered, misprint, artist proof or serialized. `null` for a regular copy.
+       */
+      uniqueKinds: Array<'signed' | 'altered' | 'misprint' | 'artist-proof' | 'serialized'> | null;
       /**
        * The seller behind this listing.
        */
@@ -1488,7 +1505,7 @@ export namespace SealedProductDetail {
      */
     listingCount: number;
     /**
-     * The cheapest of the five cheapest matching copies that qualifies, compared on `priceEur`. `null` when none qualifies.
+     * The cheapest of the five cheapest matching copies that qualifies, compared on `priceEur`. A regular copy goes before a signed, altered, misprinted, artist proof or serialized one, whatever their prices. `null` when none qualifies.
      */
     cheapest: Availability.Cheapest | null;
   }
@@ -1547,7 +1564,8 @@ export namespace SealedProductDetail {
         | 'Serialized Gold'
         | 'Holographic'
         | 'Embossed'
-        | 'Holofoil';
+        | 'Holofoil'
+        | 'Gold Stamp';
       /**
        * The card's condition. `null` for a graded card, whose grade replaces the condition scale.
        */
@@ -1556,6 +1574,10 @@ export namespace SealedProductDetail {
        * The card's language, as an ISO 639 code.
        */
       language: string | null;
+      /**
+       * What makes this copy one of a kind: signed, altered, misprint, artist proof or serialized. `null` for a regular copy.
+       */
+      uniqueKinds: Array<'signed' | 'altered' | 'misprint' | 'artist-proof' | 'serialized'> | null;
       /**
        * The seller behind this listing.
        */
@@ -1635,6 +1657,10 @@ export interface ProductListing {
    * Grading details when the card is graded. `null` for raw cards and sealed products.
    */
   graded: LinesAPI.Graded | null;
+  /**
+   * What makes this copy one of a kind: signed, altered, misprint, artist proof or serialized. `null` for a regular copy.
+   */
+  uniqueKinds: Array<'signed' | 'altered' | 'misprint' | 'artist-proof' | 'serialized'> | null;
   /**
    * The seller's note about this listing. `null` when there is none.
    */
@@ -1838,7 +1864,8 @@ export namespace ExternalIDs {
       | 'Serialized Gold'
       | 'Holographic'
       | 'Embossed'
-      | 'Holofoil';
+      | 'Holofoil'
+      | 'Gold Stamp';
     /**
      * The Cardmarket or TCGplayer product id for this finish.
      * @minimum 0
@@ -1881,7 +1908,8 @@ export namespace ExternalIDs {
       | 'Serialized Gold'
       | 'Holographic'
       | 'Embossed'
-      | 'Holofoil';
+      | 'Holofoil'
+      | 'Gold Stamp';
     /**
      * The Cardmarket or TCGplayer product id for this finish.
      * @minimum 0
@@ -2116,12 +2144,12 @@ export namespace ProductSearchParams {
       rarity?: Filters.Rarity;
       type?: Filters.Type;
       subType?: Filters.SubType;
-      cost?: Filters.Cost | Filters.Cost2;
+      cost?: Filters.CostUnionMember0 | Filters.CostUnionMember1;
       elements?: Filters.Elements;
-      airThreshold?: Filters.AirThreshold | Filters.AirThreshold2;
-      fireThreshold?: Filters.FireThreshold | Filters.FireThreshold2;
-      earthThreshold?: Filters.EarthThreshold | Filters.EarthThreshold2;
-      waterThreshold?: Filters.WaterThreshold | Filters.WaterThreshold2;
+      airThreshold?: Filters.AirThresholdUnionMember0 | Filters.AirThresholdUnionMember1;
+      fireThreshold?: Filters.FireThresholdUnionMember0 | Filters.FireThresholdUnionMember1;
+      earthThreshold?: Filters.EarthThresholdUnionMember0 | Filters.EarthThresholdUnionMember1;
+      waterThreshold?: Filters.WaterThresholdUnionMember0 | Filters.WaterThresholdUnionMember1;
       languages?: Filters.Languages;
       attack?: Filters.Attack;
       defense?: Filters.Defense;
@@ -2209,12 +2237,12 @@ export namespace ProductSearchParams {
         >;
       }
 
-      export interface Cost {
+      export interface CostUnionMember0 {
         op: '=' | '>' | '<';
         value: number;
       }
 
-      export interface Cost2 {
+      export interface CostUnionMember1 {
         min: number;
         max: number;
       }
@@ -2224,42 +2252,42 @@ export namespace ProductSearchParams {
         values: Array<'water' | 'earth' | 'fire' | 'air'>;
       }
 
-      export interface AirThreshold {
+      export interface AirThresholdUnionMember0 {
         op: '=' | '>' | '<';
         value: number;
       }
 
-      export interface AirThreshold2 {
+      export interface AirThresholdUnionMember1 {
         min: number;
         max: number;
       }
 
-      export interface FireThreshold {
+      export interface FireThresholdUnionMember0 {
         op: '=' | '>' | '<';
         value: number;
       }
 
-      export interface FireThreshold2 {
+      export interface FireThresholdUnionMember1 {
         min: number;
         max: number;
       }
 
-      export interface EarthThreshold {
+      export interface EarthThresholdUnionMember0 {
         op: '=' | '>' | '<';
         value: number;
       }
 
-      export interface EarthThreshold2 {
+      export interface EarthThresholdUnionMember1 {
         min: number;
         max: number;
       }
 
-      export interface WaterThreshold {
+      export interface WaterThresholdUnionMember0 {
         op: '=' | '>' | '<';
         value: number;
       }
 
-      export interface WaterThreshold2 {
+      export interface WaterThresholdUnionMember1 {
         min: number;
         max: number;
       }
@@ -2491,6 +2519,9 @@ export namespace ProductSearchParams {
       color?: Filters.Color;
       colorIdentity?: Filters.ColorIdentity;
       rarity?: Filters.Rarity;
+      type?: Filters.Type;
+      manaValue?: Filters.UnionMember0 | Filters.UnionMember1;
+      leadership?: Filters.Leadership;
       languages?: Filters.Languages;
     }
 
@@ -2522,6 +2553,59 @@ export namespace ProductSearchParams {
       export interface Rarity {
         op: 'and' | 'or';
         values: Array<'bonus' | 'common' | 'uncommon' | 'rare' | 'mythic' | 'special'>;
+      }
+
+      export interface Type {
+        op: 'and' | 'or';
+        values: Array<
+          | 'Creature'
+          | 'Planeswalker'
+          | 'Battle'
+          | 'Artifact'
+          | 'Enchantment'
+          | 'Instant'
+          | 'Sorcery'
+          | 'Land'
+          | 'Other'
+        >;
+      }
+
+      export interface UnionMember0 {
+        op: '=' | '>' | '<';
+        value: number;
+      }
+
+      export interface UnionMember1 {
+        min: number;
+        max: number;
+      }
+
+      export interface Leadership {
+        op: 'and' | 'or';
+        values: Array<
+          | 'alchemy'
+          | 'brawl'
+          | 'commander'
+          | 'duel'
+          | 'future'
+          | 'gladiator'
+          | 'historic'
+          | 'legacy'
+          | 'modern'
+          | 'oathbreaker'
+          | 'oldschool'
+          | 'pauper'
+          | 'paupercommander'
+          | 'penny'
+          | 'pioneer'
+          | 'predh'
+          | 'premodern'
+          | 'standard'
+          | 'standardbrawl'
+          | 'competitivebrawl'
+          | 'timeless'
+          | 'vintage'
+        >;
       }
 
       export interface Languages {
@@ -3947,10 +4031,10 @@ export namespace ProductSearchParams {
       plane?: Filters.Plane;
       subtypes?: Filters.Subtypes;
       abilities?: Filters.Abilities;
-      attack?: Filters.Attack | Filters.Attack2;
-      defense?: Filters.Defense | Filters.Defense2;
-      life?: Filters.Life | Filters.Life2;
-      maxLevel?: Filters.MaxLevel | Filters.MaxLevel2;
+      attack?: Filters.AttackUnionMember0 | Filters.AttackUnionMember1;
+      defense?: Filters.DefenseUnionMember0 | Filters.DefenseUnionMember1;
+      life?: Filters.LifeUnionMember0 | Filters.LifeUnionMember1;
+      maxLevel?: Filters.MaxLevelUnionMember0 | Filters.MaxLevelUnionMember1;
     }
 
     export namespace Filters {
@@ -3967,21 +4051,32 @@ export namespace ProductSearchParams {
         op: 'and' | 'or';
         values: Array<
           | 'Standard'
+          | 'Animated Lenticular'
           | 'Black Border'
           | 'Box Topper'
           | 'Collector'
           | 'Collector Gold'
+          | 'Collector Lenticular'
           | 'Collector Pink'
           | 'Collector Silver'
           | 'Collector Serialized'
+          | 'Collector Wavy'
+          | 'Craked Ice'
           | 'Full Art'
           | 'Gamma'
+          | 'Gold'
           | 'GoldenTicket'
+          | 'Holographic'
           | 'Oil Card'
+          | 'Posca'
           | 'POSCA Hand Drawn Card'
           | 'Poker Card'
+          | 'Sketch Art'
           | 'Sketch stamp'
+          | 'Special'
+          | 'Star Foil'
           | 'Test Lenticular Card'
+          | 'Trame'
         >;
       }
 
@@ -3996,7 +4091,9 @@ export namespace ProductSearchParams {
           | 'Galaxy Foil'
           | 'Glitter Foil'
           | 'Gold Foil'
+          | 'Gold Stamp'
           | 'Multi Sideline Foil'
+          | 'Rainbow Foil'
           | 'Rainbow Solid Texture Stamp'
           | 'Star Foil'
           | 'Surge Foil'
@@ -4018,7 +4115,9 @@ export namespace ProductSearchParams {
           | 'Galaxy Foil'
           | 'Glitter Foil'
           | 'Gold Foil'
+          | 'Gold Stamp'
           | 'Multi Sideline Foil'
+          | 'Rainbow Foil'
           | 'Rainbow Solid Texture Stamp'
           | 'Star Foil'
           | 'Surge Foil'
@@ -4183,42 +4282,42 @@ export namespace ProductSearchParams {
         >;
       }
 
-      export interface Attack {
+      export interface AttackUnionMember0 {
         op: '=' | '>' | '<';
         value: number;
       }
 
-      export interface Attack2 {
+      export interface AttackUnionMember1 {
         min: number;
         max: number;
       }
 
-      export interface Defense {
+      export interface DefenseUnionMember0 {
         op: '=' | '>' | '<';
         value: number;
       }
 
-      export interface Defense2 {
+      export interface DefenseUnionMember1 {
         min: number;
         max: number;
       }
 
-      export interface Life {
+      export interface LifeUnionMember0 {
         op: '=' | '>' | '<';
         value: number;
       }
 
-      export interface Life2 {
+      export interface LifeUnionMember1 {
         min: number;
         max: number;
       }
 
-      export interface MaxLevel {
+      export interface MaxLevelUnionMember0 {
         op: '=' | '>' | '<';
         value: number;
       }
 
-      export interface MaxLevel2 {
+      export interface MaxLevelUnionMember1 {
         min: number;
         max: number;
       }
@@ -4244,8 +4343,8 @@ export namespace ProductSearchParams {
       superType?: Filters.SuperType;
       domains?: Filters.Domains;
       cardTags?: Filters.CardTags;
-      energyCost?: Filters.EnergyCost | Filters.EnergyCost2;
-      mightCost?: Filters.MightCost | Filters.MightCost2;
+      energyCost?: Filters.EnergyCostUnionMember0 | Filters.EnergyCostUnionMember1;
+      mightCost?: Filters.MightCostUnionMember0 | Filters.MightCostUnionMember1;
     }
 
     export namespace Filters {
@@ -4324,6 +4423,7 @@ export namespace ProductSearchParams {
           | 'Anivia'
           | 'Annie'
           | 'Aphelios'
+          | 'Ashe'
           | 'Azir'
           | 'Bard'
           | 'Blitzcrank'
@@ -4333,17 +4433,23 @@ export namespace ProductSearchParams {
           | 'Dr. Mundo'
           | 'Draven'
           | 'Ekko'
+          | 'Evelynn'
           | 'Ezreal'
           | 'Fiora'
           | 'Fizz'
           | 'Gangplank'
           | 'Garen'
+          | 'Graves'
           | 'Heimerdinger'
+          | 'Hwei'
           | 'Illaoi'
           | 'Irelia'
+          | 'Ivern'
           | 'Janna'
+          | 'Jarvan IV'
           | 'Jax'
           | 'Jayce'
+          | 'Jhin'
           | 'Jinx'
           | "Kai'Sa"
           | 'Karma'
@@ -4353,31 +4459,46 @@ export namespace ProductSearchParams {
           | 'Kennen'
           | "Kha'Zix"
           | "Kog'Maw"
+          | "K'Sante"
+          | 'LeBlanc'
           | 'Lee Sin'
           | 'Leona'
+          | 'Lillia'
           | 'Lucian'
+          | 'Lulu'
           | 'Lux'
           | 'Malzahar'
           | 'Master Yi'
           | 'Mel'
           | 'Miss Fortune'
+          | 'Mordekaiser'
           | 'Morgana'
+          | 'Nami'
           | 'Nasus'
+          | 'Neeko'
+          | 'Nidalee'
+          | 'Nilah'
           | 'Nocturne'
+          | 'Orianna'
           | 'Ornn'
+          | 'Poppy'
+          | 'Pyke'
           | 'Qiyana'
           | "Rek'Sai"
+          | 'Rell'
           | 'Renata Glasc'
           | 'Renekton'
           | 'Rengar'
           | 'Riven'
           | 'Rumble'
+          | 'Seraphine'
           | 'Sett'
           | 'Shen'
           | 'Sivir'
           | 'Sona'
           | 'Soraka'
           | 'Swain'
+          | 'Syndra'
           | 'Taric'
           | 'Teemo'
           | 'Tryndamere'
@@ -4389,10 +4510,13 @@ export namespace ProductSearchParams {
           | 'Viktor'
           | 'Volibear'
           | 'Warwick'
+          | 'Xerath'
           | 'Xin Zhao'
           | 'Yasuo'
           | 'Yone'
+          | 'Yuumi'
           | 'Zed'
+          | 'Ziggs'
           | 'Bandle City'
           | 'Bilgewater'
           | 'Demacia'
@@ -4408,13 +4532,16 @@ export namespace ProductSearchParams {
           | 'The Void'
           | 'Zaun'
           | 'Bird'
+          | 'Bomb'
           | 'Cat'
           | 'Demon'
+          | 'Device'
           | 'Dog'
           | 'Dragon'
           | 'Elite'
           | 'Equipment'
           | 'Fae'
+          | 'Kathkan'
           | 'Mech'
           | 'Mystic'
           | 'Ninja'
@@ -4433,22 +4560,22 @@ export namespace ProductSearchParams {
         >;
       }
 
-      export interface EnergyCost {
+      export interface EnergyCostUnionMember0 {
         op: '=' | '>' | '<';
         value: number;
       }
 
-      export interface EnergyCost2 {
+      export interface EnergyCostUnionMember1 {
         min: number;
         max: number;
       }
 
-      export interface MightCost {
+      export interface MightCostUnionMember0 {
         op: '=' | '>' | '<';
         value: number;
       }
 
-      export interface MightCost2 {
+      export interface MightCostUnionMember1 {
         min: number;
         max: number;
       }
@@ -4472,16 +4599,16 @@ export namespace ProductSearchParams {
       languages?: Filters.Languages;
       type?: Filters.Type;
       kingdom?: Filters.Kingdom;
-      cost?: Filters.Cost | Filters.Cost2;
-      attack?: Filters.Attack | Filters.Attack2;
-      riposte?: Filters.Riposte | Filters.Riposte2;
-      health?: Filters.Health | Filters.Health2;
-      rangedAttack?: Filters.RangedAttack | Filters.RangedAttack2;
-      prestige?: Filters.Prestige | Filters.Prestige2;
-      nbTactic?: Filters.NbTactic | Filters.NbTactic2;
-      nbSupply?: Filters.NbSupply | Filters.NbSupply2;
-      goldGain?: Filters.GoldGain | Filters.GoldGain2;
-      drawCount?: Filters.DrawCount | Filters.DrawCount2;
+      cost?: Filters.CostUnionMember0 | Filters.CostUnionMember1;
+      attack?: Filters.AttackUnionMember0 | Filters.AttackUnionMember1;
+      riposte?: Filters.RiposteUnionMember0 | Filters.RiposteUnionMember1;
+      health?: Filters.HealthUnionMember0 | Filters.HealthUnionMember1;
+      rangedAttack?: Filters.RangedAttackUnionMember0 | Filters.RangedAttackUnionMember1;
+      prestige?: Filters.PrestigeUnionMember0 | Filters.PrestigeUnionMember1;
+      nbTactic?: Filters.NbTacticUnionMember0 | Filters.NbTacticUnionMember1;
+      nbSupply?: Filters.NbSupplyUnionMember0 | Filters.NbSupplyUnionMember1;
+      goldGain?: Filters.GoldGainUnionMember0 | Filters.GoldGainUnionMember1;
+      drawCount?: Filters.DrawCountUnionMember0 | Filters.DrawCountUnionMember1;
     }
 
     export namespace Filters {
@@ -4545,102 +4672,102 @@ export namespace ProductSearchParams {
         values: Array<'Lokmar' | 'Gil Estel' | 'Wasteland' | 'Tyraslin' | 'Kartej' | 'Neutral'>;
       }
 
-      export interface Cost {
+      export interface CostUnionMember0 {
         op: '=' | '>' | '<';
         value: number;
       }
 
-      export interface Cost2 {
+      export interface CostUnionMember1 {
         min: number;
         max: number;
       }
 
-      export interface Attack {
+      export interface AttackUnionMember0 {
         op: '=' | '>' | '<';
         value: number;
       }
 
-      export interface Attack2 {
+      export interface AttackUnionMember1 {
         min: number;
         max: number;
       }
 
-      export interface Riposte {
+      export interface RiposteUnionMember0 {
         op: '=' | '>' | '<';
         value: number;
       }
 
-      export interface Riposte2 {
+      export interface RiposteUnionMember1 {
         min: number;
         max: number;
       }
 
-      export interface Health {
+      export interface HealthUnionMember0 {
         op: '=' | '>' | '<';
         value: number;
       }
 
-      export interface Health2 {
+      export interface HealthUnionMember1 {
         min: number;
         max: number;
       }
 
-      export interface RangedAttack {
+      export interface RangedAttackUnionMember0 {
         op: '=' | '>' | '<';
         value: number;
       }
 
-      export interface RangedAttack2 {
+      export interface RangedAttackUnionMember1 {
         min: number;
         max: number;
       }
 
-      export interface Prestige {
+      export interface PrestigeUnionMember0 {
         op: '=' | '>' | '<';
         value: number;
       }
 
-      export interface Prestige2 {
+      export interface PrestigeUnionMember1 {
         min: number;
         max: number;
       }
 
-      export interface NbTactic {
+      export interface NbTacticUnionMember0 {
         op: '=' | '>' | '<';
         value: number;
       }
 
-      export interface NbTactic2 {
+      export interface NbTacticUnionMember1 {
         min: number;
         max: number;
       }
 
-      export interface NbSupply {
+      export interface NbSupplyUnionMember0 {
         op: '=' | '>' | '<';
         value: number;
       }
 
-      export interface NbSupply2 {
+      export interface NbSupplyUnionMember1 {
         min: number;
         max: number;
       }
 
-      export interface GoldGain {
+      export interface GoldGainUnionMember0 {
         op: '=' | '>' | '<';
         value: number;
       }
 
-      export interface GoldGain2 {
+      export interface GoldGainUnionMember1 {
         min: number;
         max: number;
       }
 
-      export interface DrawCount {
+      export interface DrawCountUnionMember0 {
         op: '=' | '>' | '<';
         value: number;
       }
 
-      export interface DrawCount2 {
+      export interface DrawCountUnionMember1 {
         min: number;
         max: number;
       }
@@ -4666,9 +4793,9 @@ export namespace ProductSearchParams {
       cardType?: Filters.CardType;
       classification?: Filters.Classification;
       keywords?: Filters.Keywords;
-      cost?: Filters.Cost | Filters.Cost2;
-      power?: Filters.Power | Filters.Power2;
-      ram?: Filters.RAM | Filters.RAM2;
+      cost?: Filters.CostUnionMember0 | Filters.CostUnionMember1;
+      power?: Filters.PowerUnionMember0 | Filters.PowerUnionMember1;
+      ram?: Filters.RAMUnionMember0 | Filters.RAMUnionMember1;
     }
 
     export namespace Filters {
@@ -4783,32 +4910,32 @@ export namespace ProductSearchParams {
         values: Array<'Go Solo' | 'Blocker' | 'Play' | 'Attack' | 'Flip'>;
       }
 
-      export interface Cost {
+      export interface CostUnionMember0 {
         op: '=' | '>' | '<';
         value: number;
       }
 
-      export interface Cost2 {
+      export interface CostUnionMember1 {
         min: number;
         max: number;
       }
 
-      export interface Power {
+      export interface PowerUnionMember0 {
         op: '=' | '>' | '<';
         value: number;
       }
 
-      export interface Power2 {
+      export interface PowerUnionMember1 {
         min: number;
         max: number;
       }
 
-      export interface RAM {
+      export interface RAMUnionMember0 {
         op: '=' | '>' | '<';
         value: number;
       }
 
-      export interface RAM2 {
+      export interface RAMUnionMember1 {
         min: number;
         max: number;
       }
@@ -4971,9 +5098,9 @@ export namespace ProductSearchParams {
       variant?: Filters.Variant;
       aspects?: Filters.Aspects;
       arenaType?: Filters.ArenaType;
-      cost?: Filters.Cost | Filters.Cost2;
-      power?: Filters.Power | Filters.Power2;
-      hp?: Filters.Hp | Filters.Hp2;
+      cost?: Filters.CostUnionMember0 | Filters.CostUnionMember1;
+      power?: Filters.PowerUnionMember0 | Filters.PowerUnionMember1;
+      hp?: Filters.HpUnionMember0 | Filters.HpUnionMember1;
     }
 
     export namespace Filters {
@@ -5059,32 +5186,32 @@ export namespace ProductSearchParams {
         values: Array<'Ground' | 'Space'>;
       }
 
-      export interface Cost {
+      export interface CostUnionMember0 {
         op: '=' | '>' | '<';
         value: number;
       }
 
-      export interface Cost2 {
+      export interface CostUnionMember1 {
         min: number;
         max: number;
       }
 
-      export interface Power {
+      export interface PowerUnionMember0 {
         op: '=' | '>' | '<';
         value: number;
       }
 
-      export interface Power2 {
+      export interface PowerUnionMember1 {
         min: number;
         max: number;
       }
 
-      export interface Hp {
+      export interface HpUnionMember0 {
         op: '=' | '>' | '<';
         value: number;
       }
 
-      export interface Hp2 {
+      export interface HpUnionMember1 {
         min: number;
         max: number;
       }
@@ -5171,9 +5298,9 @@ export namespace ProductSearchParams {
       cardType?: Filters.CardType;
       group?: Filters.Group;
       keywords?: Filters.Keywords;
-      chakra?: Filters.Chakra | Filters.Chakra2;
-      power?: Filters.Power | Filters.Power2;
-      points?: Filters.Points | Filters.Points2;
+      chakra?: Filters.ChakraUnionMember0 | Filters.ChakraUnionMember1;
+      power?: Filters.PowerUnionMember0 | Filters.PowerUnionMember1;
+      points?: Filters.PointsUnionMember0 | Filters.PointsUnionMember1;
     }
 
     export namespace Filters {
@@ -5271,32 +5398,32 @@ export namespace ProductSearchParams {
         >;
       }
 
-      export interface Chakra {
+      export interface ChakraUnionMember0 {
         op: '=' | '>' | '<';
         value: number;
       }
 
-      export interface Chakra2 {
+      export interface ChakraUnionMember1 {
         min: number;
         max: number;
       }
 
-      export interface Power {
+      export interface PowerUnionMember0 {
         op: '=' | '>' | '<';
         value: number;
       }
 
-      export interface Power2 {
+      export interface PowerUnionMember1 {
         min: number;
         max: number;
       }
 
-      export interface Points {
+      export interface PointsUnionMember0 {
         op: '=' | '>' | '<';
         value: number;
       }
 
-      export interface Points2 {
+      export interface PointsUnionMember1 {
         min: number;
         max: number;
       }
@@ -5323,11 +5450,11 @@ export namespace ProductSearchParams {
       cardType?: Filters.CardType;
       cardClass?: Filters.CardClass;
       costType?: Filters.CostType;
-      costValue?: Filters.CostValue | Filters.CostValue2;
-      power?: Filters.Power | Filters.Power2;
-      life?: Filters.Life | Filters.Life2;
-      durability?: Filters.Durability | Filters.Durability2;
-      level?: Filters.Level | Filters.Level2;
+      costValue?: Filters.CostValueUnionMember0 | Filters.CostValueUnionMember1;
+      power?: Filters.PowerUnionMember0 | Filters.PowerUnionMember1;
+      life?: Filters.LifeUnionMember0 | Filters.LifeUnionMember1;
+      durability?: Filters.DurabilityUnionMember0 | Filters.DurabilityUnionMember1;
+      level?: Filters.LevelUnionMember0 | Filters.LevelUnionMember1;
       speed?: Filters.Speed;
     }
 
@@ -5449,52 +5576,52 @@ export namespace ProductSearchParams {
         values: Array<'Memory' | 'Reserve' | 'None'>;
       }
 
-      export interface CostValue {
+      export interface CostValueUnionMember0 {
         op: '=' | '>' | '<';
         value: number;
       }
 
-      export interface CostValue2 {
+      export interface CostValueUnionMember1 {
         min: number;
         max: number;
       }
 
-      export interface Power {
+      export interface PowerUnionMember0 {
         op: '=' | '>' | '<';
         value: number;
       }
 
-      export interface Power2 {
+      export interface PowerUnionMember1 {
         min: number;
         max: number;
       }
 
-      export interface Life {
+      export interface LifeUnionMember0 {
         op: '=' | '>' | '<';
         value: number;
       }
 
-      export interface Life2 {
+      export interface LifeUnionMember1 {
         min: number;
         max: number;
       }
 
-      export interface Durability {
+      export interface DurabilityUnionMember0 {
         op: '=' | '>' | '<';
         value: number;
       }
 
-      export interface Durability2 {
+      export interface DurabilityUnionMember1 {
         min: number;
         max: number;
       }
 
-      export interface Level {
+      export interface LevelUnionMember0 {
         op: '=' | '>' | '<';
         value: number;
       }
 
-      export interface Level2 {
+      export interface LevelUnionMember1 {
         min: number;
         max: number;
       }
@@ -5525,10 +5652,10 @@ export namespace ProductSearchParams {
       cardType?: Filters.CardType;
       subtypes?: Filters.Subtypes;
       variant?: Filters.Variant;
-      supplyCost?: Filters.SupplyCost | Filters.SupplyCost2;
-      influence?: Filters.Influence | Filters.Influence2;
-      attack?: Filters.Attack | Filters.Attack2;
-      health?: Filters.Health | Filters.Health2;
+      supplyCost?: Filters.SupplyCostUnionMember0 | Filters.SupplyCostUnionMember1;
+      influence?: Filters.InfluenceUnionMember0 | Filters.InfluenceUnionMember1;
+      attack?: Filters.AttackUnionMember0 | Filters.AttackUnionMember1;
+      health?: Filters.HealthUnionMember0 | Filters.HealthUnionMember1;
     }
 
     export namespace Filters {
@@ -5627,42 +5754,42 @@ export namespace ProductSearchParams {
         values: Array<'Normal' | 'Serialized' | 'Framebreak' | 'Signature'>;
       }
 
-      export interface SupplyCost {
+      export interface SupplyCostUnionMember0 {
         op: '=' | '>' | '<';
         value: number;
       }
 
-      export interface SupplyCost2 {
+      export interface SupplyCostUnionMember1 {
         min: number;
         max: number;
       }
 
-      export interface Influence {
+      export interface InfluenceUnionMember0 {
         op: '=' | '>' | '<';
         value: number;
       }
 
-      export interface Influence2 {
+      export interface InfluenceUnionMember1 {
         min: number;
         max: number;
       }
 
-      export interface Attack {
+      export interface AttackUnionMember0 {
         op: '=' | '>' | '<';
         value: number;
       }
 
-      export interface Attack2 {
+      export interface AttackUnionMember1 {
         min: number;
         max: number;
       }
 
-      export interface Health {
+      export interface HealthUnionMember0 {
         op: '=' | '>' | '<';
         value: number;
       }
 
-      export interface Health2 {
+      export interface HealthUnionMember1 {
         min: number;
         max: number;
       }
@@ -5685,9 +5812,9 @@ export namespace ProductSearchParams {
       rarity?: Filters.Rarity;
       color?: Filters.Color;
       type?: Filters.Type;
-      power?: Filters.Power | Filters.Power2;
-      comboPower?: Filters.ComboPower | Filters.ComboPower2;
-      energyCost?: Filters.EnergyCost | Filters.EnergyCost2;
+      power?: Filters.PowerUnionMember0 | Filters.PowerUnionMember1;
+      comboPower?: Filters.ComboPowerUnionMember0 | Filters.ComboPowerUnionMember1;
+      energyCost?: Filters.EnergyCostUnionMember0 | Filters.EnergyCostUnionMember1;
     }
 
     export namespace Filters {
@@ -5722,32 +5849,32 @@ export namespace ProductSearchParams {
         values: Array<'Leader' | 'Battle' | 'Extra' | 'Energy Marker' | 'Code Card'>;
       }
 
-      export interface Power {
+      export interface PowerUnionMember0 {
         op: '=' | '>' | '<';
         value: number;
       }
 
-      export interface Power2 {
+      export interface PowerUnionMember1 {
         min: number;
         max: number;
       }
 
-      export interface ComboPower {
+      export interface ComboPowerUnionMember0 {
         op: '=' | '>' | '<';
         value: number;
       }
 
-      export interface ComboPower2 {
+      export interface ComboPowerUnionMember1 {
         min: number;
         max: number;
       }
 
-      export interface EnergyCost {
+      export interface EnergyCostUnionMember0 {
         op: '=' | '>' | '<';
         value: number;
       }
 
-      export interface EnergyCost2 {
+      export interface EnergyCostUnionMember1 {
         min: number;
         max: number;
       }
@@ -5771,8 +5898,8 @@ export namespace ProductSearchParams {
       color?: Filters.Color;
       type?: Filters.Type;
       era?: Filters.Era;
-      power?: Filters.Power | Filters.Power2;
-      comboPower?: Filters.ComboPower | Filters.ComboPower2;
+      power?: Filters.PowerUnionMember0 | Filters.PowerUnionMember1;
+      comboPower?: Filters.ComboPowerUnionMember0 | Filters.ComboPowerUnionMember1;
     }
 
     export namespace Filters {
@@ -5899,22 +6026,22 @@ export namespace ProductSearchParams {
         >;
       }
 
-      export interface Power {
+      export interface PowerUnionMember0 {
         op: '=' | '>' | '<';
         value: number;
       }
 
-      export interface Power2 {
+      export interface PowerUnionMember1 {
         min: number;
         max: number;
       }
 
-      export interface ComboPower {
+      export interface ComboPowerUnionMember0 {
         op: '=' | '>' | '<';
         value: number;
       }
 
-      export interface ComboPower2 {
+      export interface ComboPowerUnionMember1 {
         min: number;
         max: number;
       }
@@ -5937,10 +6064,10 @@ export namespace ProductSearchParams {
       rarity?: Filters.Rarity;
       color?: Filters.Color;
       type?: Filters.Type;
-      level?: Filters.Level | Filters.Level2;
-      cost?: Filters.Cost | Filters.Cost2;
-      attackPoints?: Filters.AttackPoints | Filters.AttackPoints2;
-      hitPoints?: Filters.HitPoints | Filters.HitPoints2;
+      level?: Filters.LevelUnionMember0 | Filters.LevelUnionMember1;
+      cost?: Filters.CostUnionMember0 | Filters.CostUnionMember1;
+      attackPoints?: Filters.AttackPointsUnionMember0 | Filters.AttackPointsUnionMember1;
+      hitPoints?: Filters.HitPointsUnionMember0 | Filters.HitPointsUnionMember1;
     }
 
     export namespace Filters {
@@ -5985,42 +6112,42 @@ export namespace ProductSearchParams {
         values: Array<'Unit' | 'Pilot' | 'Command' | 'Base' | 'Resource' | 'EX Base' | 'EX Resource'>;
       }
 
-      export interface Level {
+      export interface LevelUnionMember0 {
         op: '=' | '>' | '<';
         value: number;
       }
 
-      export interface Level2 {
+      export interface LevelUnionMember1 {
         min: number;
         max: number;
       }
 
-      export interface Cost {
+      export interface CostUnionMember0 {
         op: '=' | '>' | '<';
         value: number;
       }
 
-      export interface Cost2 {
+      export interface CostUnionMember1 {
         min: number;
         max: number;
       }
 
-      export interface AttackPoints {
+      export interface AttackPointsUnionMember0 {
         op: '=' | '>' | '<';
         value: number;
       }
 
-      export interface AttackPoints2 {
+      export interface AttackPointsUnionMember1 {
         min: number;
         max: number;
       }
 
-      export interface HitPoints {
+      export interface HitPointsUnionMember0 {
         op: '=' | '>' | '<';
         value: number;
       }
 
-      export interface HitPoints2 {
+      export interface HitPointsUnionMember1 {
         min: number;
         max: number;
       }
@@ -6054,11 +6181,11 @@ export namespace ProductSearchParams {
       timingRestrictions?: Filters.TimingRestrictions;
       keywords?: Filters.Keywords;
       origins?: Filters.Origins;
-      maxShieldValue?: Filters.MaxShieldValue | Filters.MaxShieldValue2;
-      maxLifeValue?: Filters.MaxLifeValue | Filters.MaxLifeValue2;
-      coreCost?: Filters.CoreCost | Filters.CoreCost2;
-      damageValue?: Filters.DamageValue | Filters.DamageValue2;
-      chargeValue?: Filters.ChargeValue | Filters.ChargeValue2;
+      maxShieldValue?: Filters.MaxShieldValueUnionMember0 | Filters.MaxShieldValueUnionMember1;
+      maxLifeValue?: Filters.MaxLifeValueUnionMember0 | Filters.MaxLifeValueUnionMember1;
+      coreCost?: Filters.CoreCostUnionMember0 | Filters.CoreCostUnionMember1;
+      damageValue?: Filters.DamageValueUnionMember0 | Filters.DamageValueUnionMember1;
+      chargeValue?: Filters.ChargeValueUnionMember0 | Filters.ChargeValueUnionMember1;
     }
 
     export namespace Filters {
@@ -6250,52 +6377,52 @@ export namespace ProductSearchParams {
         >;
       }
 
-      export interface MaxShieldValue {
+      export interface MaxShieldValueUnionMember0 {
         op: '=' | '>' | '<';
         value: number;
       }
 
-      export interface MaxShieldValue2 {
+      export interface MaxShieldValueUnionMember1 {
         min: number;
         max: number;
       }
 
-      export interface MaxLifeValue {
+      export interface MaxLifeValueUnionMember0 {
         op: '=' | '>' | '<';
         value: number;
       }
 
-      export interface MaxLifeValue2 {
+      export interface MaxLifeValueUnionMember1 {
         min: number;
         max: number;
       }
 
-      export interface CoreCost {
+      export interface CoreCostUnionMember0 {
         op: '=' | '>' | '<';
         value: number;
       }
 
-      export interface CoreCost2 {
+      export interface CoreCostUnionMember1 {
         min: number;
         max: number;
       }
 
-      export interface DamageValue {
+      export interface DamageValueUnionMember0 {
         op: '=' | '>' | '<';
         value: number;
       }
 
-      export interface DamageValue2 {
+      export interface DamageValueUnionMember1 {
         min: number;
         max: number;
       }
 
-      export interface ChargeValue {
+      export interface ChargeValueUnionMember0 {
         op: '=' | '>' | '<';
         value: number;
       }
 
-      export interface ChargeValue2 {
+      export interface ChargeValueUnionMember1 {
         min: number;
         max: number;
       }
@@ -6322,9 +6449,9 @@ export namespace ProductSearchParams {
       color?: Filters.Color;
       types?: Filters.Types;
       aptitudes?: Filters.Aptitudes;
-      cost?: Filters.Cost | Filters.Cost2;
-      power?: Filters.Power | Filters.Power2;
-      attack?: Filters.Attack | Filters.Attack2;
+      cost?: Filters.CostUnionMember0 | Filters.CostUnionMember1;
+      power?: Filters.PowerUnionMember0 | Filters.PowerUnionMember1;
+      attack?: Filters.AttackUnionMember0 | Filters.AttackUnionMember1;
     }
 
     export namespace Filters {
@@ -6428,32 +6555,32 @@ export namespace ProductSearchParams {
         >;
       }
 
-      export interface Cost {
+      export interface CostUnionMember0 {
         op: '=' | '>' | '<';
         value: number;
       }
 
-      export interface Cost2 {
+      export interface CostUnionMember1 {
         min: number;
         max: number;
       }
 
-      export interface Power {
+      export interface PowerUnionMember0 {
         op: '=' | '>' | '<';
         value: number;
       }
 
-      export interface Power2 {
+      export interface PowerUnionMember1 {
         min: number;
         max: number;
       }
 
-      export interface Attack {
+      export interface AttackUnionMember0 {
         op: '=' | '>' | '<';
         value: number;
       }
 
-      export interface Attack2 {
+      export interface AttackUnionMember1 {
         min: number;
         max: number;
       }
@@ -6477,10 +6604,10 @@ export namespace ProductSearchParams {
       languages?: Filters.Languages;
       element?: Filters.Element;
       category?: Filters.Category;
-      ikzCost?: Filters.IkzCost | Filters.IkzCost2;
-      attack?: Filters.Attack | Filters.Attack2;
-      health?: Filters.Health | Filters.Health2;
-      gatePower?: Filters.GatePower | Filters.GatePower2;
+      ikzCost?: Filters.IkzCostUnionMember0 | Filters.IkzCostUnionMember1;
+      attack?: Filters.AttackUnionMember0 | Filters.AttackUnionMember1;
+      health?: Filters.HealthUnionMember0 | Filters.HealthUnionMember1;
+      gatePower?: Filters.GatePowerUnionMember0 | Filters.GatePowerUnionMember1;
     }
 
     export namespace Filters {
@@ -6558,42 +6685,42 @@ export namespace ProductSearchParams {
         values: Array<'Entity' | 'Spell' | 'Weapon' | 'Leader' | 'Gate' | 'IKZ'>;
       }
 
-      export interface IkzCost {
+      export interface IkzCostUnionMember0 {
         op: '=' | '>' | '<';
         value: number;
       }
 
-      export interface IkzCost2 {
+      export interface IkzCostUnionMember1 {
         min: number;
         max: number;
       }
 
-      export interface Attack {
+      export interface AttackUnionMember0 {
         op: '=' | '>' | '<';
         value: number;
       }
 
-      export interface Attack2 {
+      export interface AttackUnionMember1 {
         min: number;
         max: number;
       }
 
-      export interface Health {
+      export interface HealthUnionMember0 {
         op: '=' | '>' | '<';
         value: number;
       }
 
-      export interface Health2 {
+      export interface HealthUnionMember1 {
         min: number;
         max: number;
       }
 
-      export interface GatePower {
+      export interface GatePowerUnionMember0 {
         op: '=' | '>' | '<';
         value: number;
       }
 
-      export interface GatePower2 {
+      export interface GatePowerUnionMember1 {
         min: number;
         max: number;
       }
@@ -6619,9 +6746,9 @@ export namespace ProductSearchParams {
       cardClass?: Filters.CardClass;
       abilityType?: Filters.AbilityType;
       rank?: Filters.Rank;
-      aura?: Filters.Aura | Filters.Aura2;
-      force?: Filters.Force | Filters.Force2;
-      comboBonus?: Filters.ComboBonus | Filters.ComboBonus2;
+      aura?: Filters.AuraUnionMember0 | Filters.AuraUnionMember1;
+      force?: Filters.ForceUnionMember0 | Filters.ForceUnionMember1;
+      comboBonus?: Filters.ComboBonusUnionMember0 | Filters.ComboBonusUnionMember1;
     }
 
     export namespace Filters {
@@ -6697,32 +6824,32 @@ export namespace ProductSearchParams {
         values: Array<'B' | 'M' | 'S' | 'Star'>;
       }
 
-      export interface Aura {
+      export interface AuraUnionMember0 {
         op: '=' | '>' | '<';
         value: number;
       }
 
-      export interface Aura2 {
+      export interface AuraUnionMember1 {
         min: number;
         max: number;
       }
 
-      export interface Force {
+      export interface ForceUnionMember0 {
         op: '=' | '>' | '<';
         value: number;
       }
 
-      export interface Force2 {
+      export interface ForceUnionMember1 {
         min: number;
         max: number;
       }
 
-      export interface ComboBonus {
+      export interface ComboBonusUnionMember0 {
         op: '=' | '>' | '<';
         value: number;
       }
 
-      export interface ComboBonus2 {
+      export interface ComboBonusUnionMember1 {
         min: number;
         max: number;
       }
@@ -6785,6 +6912,7 @@ export namespace ProductSearchParams {
       | 'Holographic'
       | 'Embossed'
       | 'Holofoil'
+      | 'Gold Stamp'
     >;
   }
 }
@@ -6895,6 +7023,7 @@ export namespace ProductRetrieveResponse {
       | 'Holographic'
       | 'Embossed'
       | 'Holofoil'
+      | 'Gold Stamp'
     >;
     /**
      * Current market prices keyed by finish — up to three blocks per finish: `cardmarket` (EUR) and `tcgplayer` (USD) market values, which need the `market-values` data permission, and `cardnexus` (listings live on the CardNexus marketplace). Only finishes with pricing data are present — missing keys mean there's no price for that finish yet. An empty object means the card has no pricing data at all.
@@ -6955,7 +7084,7 @@ export namespace ProductRetrieveResponse {
        */
       listingCount: number;
       /**
-       * The cheapest of the five cheapest matching copies that qualifies, compared on `priceEur`. `null` when none qualifies.
+       * The cheapest of the five cheapest matching copies that qualifies, compared on `priceEur`. A regular copy goes before a signed, altered, misprinted, artist proof or serialized one, whatever their prices. `null` when none qualifies.
        */
       cheapest: Availability.Cheapest | null;
     }
@@ -7014,7 +7143,8 @@ export namespace ProductRetrieveResponse {
           | 'Serialized Gold'
           | 'Holographic'
           | 'Embossed'
-          | 'Holofoil';
+          | 'Holofoil'
+          | 'Gold Stamp';
         /**
          * The card's condition. `null` for a graded card, whose grade replaces the condition scale.
          */
@@ -7023,6 +7153,10 @@ export namespace ProductRetrieveResponse {
          * The card's language, as an ISO 639 code.
          */
         language: string | null;
+        /**
+         * What makes this copy one of a kind: signed, altered, misprint, artist proof or serialized. `null` for a regular copy.
+         */
+        uniqueKinds: Array<'signed' | 'altered' | 'misprint' | 'artist-proof' | 'serialized'> | null;
         /**
          * The seller behind this listing.
          */
@@ -7350,7 +7484,7 @@ export namespace ProductRetrieveResponse {
        */
       listingCount: number;
       /**
-       * The cheapest of the five cheapest matching copies that qualifies, compared on `priceEur`. `null` when none qualifies.
+       * The cheapest of the five cheapest matching copies that qualifies, compared on `priceEur`. A regular copy goes before a signed, altered, misprinted, artist proof or serialized one, whatever their prices. `null` when none qualifies.
        */
       cheapest: Availability.Cheapest | null;
     }
@@ -7409,7 +7543,8 @@ export namespace ProductRetrieveResponse {
           | 'Serialized Gold'
           | 'Holographic'
           | 'Embossed'
-          | 'Holofoil';
+          | 'Holofoil'
+          | 'Gold Stamp';
         /**
          * The card's condition. `null` for a graded card, whose grade replaces the condition scale.
          */
@@ -7418,6 +7553,10 @@ export namespace ProductRetrieveResponse {
          * The card's language, as an ISO 639 code.
          */
         language: string | null;
+        /**
+         * What makes this copy one of a kind: signed, altered, misprint, artist proof or serialized. `null` for a regular copy.
+         */
+        uniqueKinds: Array<'signed' | 'altered' | 'misprint' | 'artist-proof' | 'serialized'> | null;
         /**
          * The seller behind this listing.
          */
@@ -7514,6 +7653,7 @@ export interface ProductListListingsParams {
     | 'Holographic'
     | 'Embossed'
     | 'Holofoil'
+    | 'Gold Stamp'
   >;
   /**
    * Return only listings from sellers in this region: `eu` or `na`.
@@ -7639,7 +7779,8 @@ export namespace ProductResolveResponse {
         | 'Serialized Gold'
         | 'Holographic'
         | 'Embossed'
-        | 'Holofoil';
+        | 'Holofoil'
+        | 'Gold Stamp';
     }
   }
 }

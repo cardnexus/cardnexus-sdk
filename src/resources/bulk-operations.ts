@@ -44,9 +44,9 @@ export class BulkOperations extends APIResource {
    *
    * Rows carrying a `customId` that matches one of your live lines update that line to the row's state — quantity, attributes, and listing. Fields the row leaves empty (`comment`, `notes`, `location`, `tags`, the listing pair) keep the line's current value. Rows whose `customId` matches nothing create a new line. `tags` and `location` are referenced by name and must already exist; importing does not create labels.
    *
-   * Rows without a `customId` are additive: the quantity merges into an existing line with the same product, finish, condition, language, and grading, or creates one.
+   * Rows without a `customId` are additive: the quantity merges into an existing line with the same product, finish, condition, language, grading, listing price, `comment`, `location`, and `tags`, or creates one. A row that leaves `tags` empty merges into such a line whatever its tags, and the line keeps them. Lines with `uniqueKinds` are never merged into.
    *
-   * With `mode: "replace"`, every live line the file does not mention is set to a quantity of zero after all rows are applied.
+   * With `mode: "replace"`, every live line the file does not mention is set to a quantity of zero after all rows are applied. Lines with `uniqueKinds` stay as they are: files can't describe them.
    *
    * A row that fails — unknown product, invalid value — does not stop the import. Failed rows are collected into a JSON error report, linked from the job's `errorReportUrl` when it completes.
    *
@@ -276,7 +276,7 @@ export interface BulkOperationImportParams {
    */
   file: string;
   /**
-   * `upsert` (the default) applies the file's rows on top of your current inventory. `replace` additionally sets every line the file does not mention to a quantity of zero — the file becomes your full inventory.
+   * `upsert` (the default) applies the file's rows on top of your current inventory. `replace` additionally sets every line the file does not mention to a quantity of zero — the file becomes your full inventory, apart from lines with `uniqueKinds`, which files can't describe and which stay as they are.
    * @default upsert
    */
   mode?: 'upsert' | 'replace';
@@ -704,7 +704,7 @@ export interface BulkOperationExportParams {
    */
   format: 'json' | 'csv';
   /**
-   * Body param: Export only the lines matching these filters — the same filters `POST /v1/inventory/search` accepts. Omit to export your whole inventory.
+   * Body param: Export only the lines matching these filters — the same filters `POST /v1/inventory/search` accepts. Omit to export your whole inventory. Lines with `uniqueKinds` are left out: files can't describe them.
    */
   filters?: BulkOperationExportParams.Filters;
 }
@@ -904,6 +904,7 @@ export namespace BulkOperationExportParams {
         | 'Holographic'
         | 'Embossed'
         | 'Holofoil'
+        | 'Gold Stamp'
       >;
     }
 
@@ -957,12 +958,12 @@ export namespace BulkOperationExportParams {
         rarity?: Filters.Rarity;
         type?: Filters.Type;
         subType?: Filters.SubType;
-        cost?: Filters.Cost | Filters.Cost2;
+        cost?: Filters.CostUnionMember0 | Filters.CostUnionMember1;
         elements?: Filters.Elements;
-        airThreshold?: Filters.AirThreshold | Filters.AirThreshold2;
-        fireThreshold?: Filters.FireThreshold | Filters.FireThreshold2;
-        earthThreshold?: Filters.EarthThreshold | Filters.EarthThreshold2;
-        waterThreshold?: Filters.WaterThreshold | Filters.WaterThreshold2;
+        airThreshold?: Filters.AirThresholdUnionMember0 | Filters.AirThresholdUnionMember1;
+        fireThreshold?: Filters.FireThresholdUnionMember0 | Filters.FireThresholdUnionMember1;
+        earthThreshold?: Filters.EarthThresholdUnionMember0 | Filters.EarthThresholdUnionMember1;
+        waterThreshold?: Filters.WaterThresholdUnionMember0 | Filters.WaterThresholdUnionMember1;
         languages?: Filters.Languages;
         attack?: Filters.Attack;
         defense?: Filters.Defense;
@@ -1050,12 +1051,12 @@ export namespace BulkOperationExportParams {
           >;
         }
 
-        export interface Cost {
+        export interface CostUnionMember0 {
           op: '=' | '>' | '<';
           value: number;
         }
 
-        export interface Cost2 {
+        export interface CostUnionMember1 {
           min: number;
           max: number;
         }
@@ -1065,42 +1066,42 @@ export namespace BulkOperationExportParams {
           values: Array<'water' | 'earth' | 'fire' | 'air'>;
         }
 
-        export interface AirThreshold {
+        export interface AirThresholdUnionMember0 {
           op: '=' | '>' | '<';
           value: number;
         }
 
-        export interface AirThreshold2 {
+        export interface AirThresholdUnionMember1 {
           min: number;
           max: number;
         }
 
-        export interface FireThreshold {
+        export interface FireThresholdUnionMember0 {
           op: '=' | '>' | '<';
           value: number;
         }
 
-        export interface FireThreshold2 {
+        export interface FireThresholdUnionMember1 {
           min: number;
           max: number;
         }
 
-        export interface EarthThreshold {
+        export interface EarthThresholdUnionMember0 {
           op: '=' | '>' | '<';
           value: number;
         }
 
-        export interface EarthThreshold2 {
+        export interface EarthThresholdUnionMember1 {
           min: number;
           max: number;
         }
 
-        export interface WaterThreshold {
+        export interface WaterThresholdUnionMember0 {
           op: '=' | '>' | '<';
           value: number;
         }
 
-        export interface WaterThreshold2 {
+        export interface WaterThresholdUnionMember1 {
           min: number;
           max: number;
         }
@@ -1332,6 +1333,9 @@ export namespace BulkOperationExportParams {
         color?: Filters.Color;
         colorIdentity?: Filters.ColorIdentity;
         rarity?: Filters.Rarity;
+        type?: Filters.Type;
+        manaValue?: Filters.UnionMember0 | Filters.UnionMember1;
+        leadership?: Filters.Leadership;
         languages?: Filters.Languages;
       }
 
@@ -1363,6 +1367,59 @@ export namespace BulkOperationExportParams {
         export interface Rarity {
           op: 'and' | 'or';
           values: Array<'bonus' | 'common' | 'uncommon' | 'rare' | 'mythic' | 'special'>;
+        }
+
+        export interface Type {
+          op: 'and' | 'or';
+          values: Array<
+            | 'Creature'
+            | 'Planeswalker'
+            | 'Battle'
+            | 'Artifact'
+            | 'Enchantment'
+            | 'Instant'
+            | 'Sorcery'
+            | 'Land'
+            | 'Other'
+          >;
+        }
+
+        export interface UnionMember0 {
+          op: '=' | '>' | '<';
+          value: number;
+        }
+
+        export interface UnionMember1 {
+          min: number;
+          max: number;
+        }
+
+        export interface Leadership {
+          op: 'and' | 'or';
+          values: Array<
+            | 'alchemy'
+            | 'brawl'
+            | 'commander'
+            | 'duel'
+            | 'future'
+            | 'gladiator'
+            | 'historic'
+            | 'legacy'
+            | 'modern'
+            | 'oathbreaker'
+            | 'oldschool'
+            | 'pauper'
+            | 'paupercommander'
+            | 'penny'
+            | 'pioneer'
+            | 'predh'
+            | 'premodern'
+            | 'standard'
+            | 'standardbrawl'
+            | 'competitivebrawl'
+            | 'timeless'
+            | 'vintage'
+          >;
         }
 
         export interface Languages {
@@ -2788,10 +2845,10 @@ export namespace BulkOperationExportParams {
         plane?: Filters.Plane;
         subtypes?: Filters.Subtypes;
         abilities?: Filters.Abilities;
-        attack?: Filters.Attack | Filters.Attack2;
-        defense?: Filters.Defense | Filters.Defense2;
-        life?: Filters.Life | Filters.Life2;
-        maxLevel?: Filters.MaxLevel | Filters.MaxLevel2;
+        attack?: Filters.AttackUnionMember0 | Filters.AttackUnionMember1;
+        defense?: Filters.DefenseUnionMember0 | Filters.DefenseUnionMember1;
+        life?: Filters.LifeUnionMember0 | Filters.LifeUnionMember1;
+        maxLevel?: Filters.MaxLevelUnionMember0 | Filters.MaxLevelUnionMember1;
       }
 
       export namespace Filters {
@@ -2808,21 +2865,32 @@ export namespace BulkOperationExportParams {
           op: 'and' | 'or';
           values: Array<
             | 'Standard'
+            | 'Animated Lenticular'
             | 'Black Border'
             | 'Box Topper'
             | 'Collector'
             | 'Collector Gold'
+            | 'Collector Lenticular'
             | 'Collector Pink'
             | 'Collector Silver'
             | 'Collector Serialized'
+            | 'Collector Wavy'
+            | 'Craked Ice'
             | 'Full Art'
             | 'Gamma'
+            | 'Gold'
             | 'GoldenTicket'
+            | 'Holographic'
             | 'Oil Card'
+            | 'Posca'
             | 'POSCA Hand Drawn Card'
             | 'Poker Card'
+            | 'Sketch Art'
             | 'Sketch stamp'
+            | 'Special'
+            | 'Star Foil'
             | 'Test Lenticular Card'
+            | 'Trame'
           >;
         }
 
@@ -2837,7 +2905,9 @@ export namespace BulkOperationExportParams {
             | 'Galaxy Foil'
             | 'Glitter Foil'
             | 'Gold Foil'
+            | 'Gold Stamp'
             | 'Multi Sideline Foil'
+            | 'Rainbow Foil'
             | 'Rainbow Solid Texture Stamp'
             | 'Star Foil'
             | 'Surge Foil'
@@ -2859,7 +2929,9 @@ export namespace BulkOperationExportParams {
             | 'Galaxy Foil'
             | 'Glitter Foil'
             | 'Gold Foil'
+            | 'Gold Stamp'
             | 'Multi Sideline Foil'
+            | 'Rainbow Foil'
             | 'Rainbow Solid Texture Stamp'
             | 'Star Foil'
             | 'Surge Foil'
@@ -3026,42 +3098,42 @@ export namespace BulkOperationExportParams {
           >;
         }
 
-        export interface Attack {
+        export interface AttackUnionMember0 {
           op: '=' | '>' | '<';
           value: number;
         }
 
-        export interface Attack2 {
+        export interface AttackUnionMember1 {
           min: number;
           max: number;
         }
 
-        export interface Defense {
+        export interface DefenseUnionMember0 {
           op: '=' | '>' | '<';
           value: number;
         }
 
-        export interface Defense2 {
+        export interface DefenseUnionMember1 {
           min: number;
           max: number;
         }
 
-        export interface Life {
+        export interface LifeUnionMember0 {
           op: '=' | '>' | '<';
           value: number;
         }
 
-        export interface Life2 {
+        export interface LifeUnionMember1 {
           min: number;
           max: number;
         }
 
-        export interface MaxLevel {
+        export interface MaxLevelUnionMember0 {
           op: '=' | '>' | '<';
           value: number;
         }
 
-        export interface MaxLevel2 {
+        export interface MaxLevelUnionMember1 {
           min: number;
           max: number;
         }
@@ -3087,8 +3159,8 @@ export namespace BulkOperationExportParams {
         superType?: Filters.SuperType;
         domains?: Filters.Domains;
         cardTags?: Filters.CardTags;
-        energyCost?: Filters.EnergyCost | Filters.EnergyCost2;
-        mightCost?: Filters.MightCost | Filters.MightCost2;
+        energyCost?: Filters.EnergyCostUnionMember0 | Filters.EnergyCostUnionMember1;
+        mightCost?: Filters.MightCostUnionMember0 | Filters.MightCostUnionMember1;
       }
 
       export namespace Filters {
@@ -3167,6 +3239,7 @@ export namespace BulkOperationExportParams {
             | 'Anivia'
             | 'Annie'
             | 'Aphelios'
+            | 'Ashe'
             | 'Azir'
             | 'Bard'
             | 'Blitzcrank'
@@ -3176,17 +3249,23 @@ export namespace BulkOperationExportParams {
             | 'Dr. Mundo'
             | 'Draven'
             | 'Ekko'
+            | 'Evelynn'
             | 'Ezreal'
             | 'Fiora'
             | 'Fizz'
             | 'Gangplank'
             | 'Garen'
+            | 'Graves'
             | 'Heimerdinger'
+            | 'Hwei'
             | 'Illaoi'
             | 'Irelia'
+            | 'Ivern'
             | 'Janna'
+            | 'Jarvan IV'
             | 'Jax'
             | 'Jayce'
+            | 'Jhin'
             | 'Jinx'
             | "Kai'Sa"
             | 'Karma'
@@ -3196,31 +3275,46 @@ export namespace BulkOperationExportParams {
             | 'Kennen'
             | "Kha'Zix"
             | "Kog'Maw"
+            | "K'Sante"
+            | 'LeBlanc'
             | 'Lee Sin'
             | 'Leona'
+            | 'Lillia'
             | 'Lucian'
+            | 'Lulu'
             | 'Lux'
             | 'Malzahar'
             | 'Master Yi'
             | 'Mel'
             | 'Miss Fortune'
+            | 'Mordekaiser'
             | 'Morgana'
+            | 'Nami'
             | 'Nasus'
+            | 'Neeko'
+            | 'Nidalee'
+            | 'Nilah'
             | 'Nocturne'
+            | 'Orianna'
             | 'Ornn'
+            | 'Poppy'
+            | 'Pyke'
             | 'Qiyana'
             | "Rek'Sai"
+            | 'Rell'
             | 'Renata Glasc'
             | 'Renekton'
             | 'Rengar'
             | 'Riven'
             | 'Rumble'
+            | 'Seraphine'
             | 'Sett'
             | 'Shen'
             | 'Sivir'
             | 'Sona'
             | 'Soraka'
             | 'Swain'
+            | 'Syndra'
             | 'Taric'
             | 'Teemo'
             | 'Tryndamere'
@@ -3232,10 +3326,13 @@ export namespace BulkOperationExportParams {
             | 'Viktor'
             | 'Volibear'
             | 'Warwick'
+            | 'Xerath'
             | 'Xin Zhao'
             | 'Yasuo'
             | 'Yone'
+            | 'Yuumi'
             | 'Zed'
+            | 'Ziggs'
             | 'Bandle City'
             | 'Bilgewater'
             | 'Demacia'
@@ -3251,13 +3348,16 @@ export namespace BulkOperationExportParams {
             | 'The Void'
             | 'Zaun'
             | 'Bird'
+            | 'Bomb'
             | 'Cat'
             | 'Demon'
+            | 'Device'
             | 'Dog'
             | 'Dragon'
             | 'Elite'
             | 'Equipment'
             | 'Fae'
+            | 'Kathkan'
             | 'Mech'
             | 'Mystic'
             | 'Ninja'
@@ -3276,22 +3376,22 @@ export namespace BulkOperationExportParams {
           >;
         }
 
-        export interface EnergyCost {
+        export interface EnergyCostUnionMember0 {
           op: '=' | '>' | '<';
           value: number;
         }
 
-        export interface EnergyCost2 {
+        export interface EnergyCostUnionMember1 {
           min: number;
           max: number;
         }
 
-        export interface MightCost {
+        export interface MightCostUnionMember0 {
           op: '=' | '>' | '<';
           value: number;
         }
 
-        export interface MightCost2 {
+        export interface MightCostUnionMember1 {
           min: number;
           max: number;
         }
@@ -3315,16 +3415,16 @@ export namespace BulkOperationExportParams {
         languages?: Filters.Languages;
         type?: Filters.Type;
         kingdom?: Filters.Kingdom;
-        cost?: Filters.Cost | Filters.Cost2;
-        attack?: Filters.Attack | Filters.Attack2;
-        riposte?: Filters.Riposte | Filters.Riposte2;
-        health?: Filters.Health | Filters.Health2;
-        rangedAttack?: Filters.RangedAttack | Filters.RangedAttack2;
-        prestige?: Filters.Prestige | Filters.Prestige2;
-        nbTactic?: Filters.NbTactic | Filters.NbTactic2;
-        nbSupply?: Filters.NbSupply | Filters.NbSupply2;
-        goldGain?: Filters.GoldGain | Filters.GoldGain2;
-        drawCount?: Filters.DrawCount | Filters.DrawCount2;
+        cost?: Filters.CostUnionMember0 | Filters.CostUnionMember1;
+        attack?: Filters.AttackUnionMember0 | Filters.AttackUnionMember1;
+        riposte?: Filters.RiposteUnionMember0 | Filters.RiposteUnionMember1;
+        health?: Filters.HealthUnionMember0 | Filters.HealthUnionMember1;
+        rangedAttack?: Filters.RangedAttackUnionMember0 | Filters.RangedAttackUnionMember1;
+        prestige?: Filters.PrestigeUnionMember0 | Filters.PrestigeUnionMember1;
+        nbTactic?: Filters.NbTacticUnionMember0 | Filters.NbTacticUnionMember1;
+        nbSupply?: Filters.NbSupplyUnionMember0 | Filters.NbSupplyUnionMember1;
+        goldGain?: Filters.GoldGainUnionMember0 | Filters.GoldGainUnionMember1;
+        drawCount?: Filters.DrawCountUnionMember0 | Filters.DrawCountUnionMember1;
       }
 
       export namespace Filters {
@@ -3388,102 +3488,102 @@ export namespace BulkOperationExportParams {
           values: Array<'Lokmar' | 'Gil Estel' | 'Wasteland' | 'Tyraslin' | 'Kartej' | 'Neutral'>;
         }
 
-        export interface Cost {
+        export interface CostUnionMember0 {
           op: '=' | '>' | '<';
           value: number;
         }
 
-        export interface Cost2 {
+        export interface CostUnionMember1 {
           min: number;
           max: number;
         }
 
-        export interface Attack {
+        export interface AttackUnionMember0 {
           op: '=' | '>' | '<';
           value: number;
         }
 
-        export interface Attack2 {
+        export interface AttackUnionMember1 {
           min: number;
           max: number;
         }
 
-        export interface Riposte {
+        export interface RiposteUnionMember0 {
           op: '=' | '>' | '<';
           value: number;
         }
 
-        export interface Riposte2 {
+        export interface RiposteUnionMember1 {
           min: number;
           max: number;
         }
 
-        export interface Health {
+        export interface HealthUnionMember0 {
           op: '=' | '>' | '<';
           value: number;
         }
 
-        export interface Health2 {
+        export interface HealthUnionMember1 {
           min: number;
           max: number;
         }
 
-        export interface RangedAttack {
+        export interface RangedAttackUnionMember0 {
           op: '=' | '>' | '<';
           value: number;
         }
 
-        export interface RangedAttack2 {
+        export interface RangedAttackUnionMember1 {
           min: number;
           max: number;
         }
 
-        export interface Prestige {
+        export interface PrestigeUnionMember0 {
           op: '=' | '>' | '<';
           value: number;
         }
 
-        export interface Prestige2 {
+        export interface PrestigeUnionMember1 {
           min: number;
           max: number;
         }
 
-        export interface NbTactic {
+        export interface NbTacticUnionMember0 {
           op: '=' | '>' | '<';
           value: number;
         }
 
-        export interface NbTactic2 {
+        export interface NbTacticUnionMember1 {
           min: number;
           max: number;
         }
 
-        export interface NbSupply {
+        export interface NbSupplyUnionMember0 {
           op: '=' | '>' | '<';
           value: number;
         }
 
-        export interface NbSupply2 {
+        export interface NbSupplyUnionMember1 {
           min: number;
           max: number;
         }
 
-        export interface GoldGain {
+        export interface GoldGainUnionMember0 {
           op: '=' | '>' | '<';
           value: number;
         }
 
-        export interface GoldGain2 {
+        export interface GoldGainUnionMember1 {
           min: number;
           max: number;
         }
 
-        export interface DrawCount {
+        export interface DrawCountUnionMember0 {
           op: '=' | '>' | '<';
           value: number;
         }
 
-        export interface DrawCount2 {
+        export interface DrawCountUnionMember1 {
           min: number;
           max: number;
         }
@@ -3509,9 +3609,9 @@ export namespace BulkOperationExportParams {
         cardType?: Filters.CardType;
         classification?: Filters.Classification;
         keywords?: Filters.Keywords;
-        cost?: Filters.Cost | Filters.Cost2;
-        power?: Filters.Power | Filters.Power2;
-        ram?: Filters.RAM | Filters.RAM2;
+        cost?: Filters.CostUnionMember0 | Filters.CostUnionMember1;
+        power?: Filters.PowerUnionMember0 | Filters.PowerUnionMember1;
+        ram?: Filters.RAMUnionMember0 | Filters.RAMUnionMember1;
       }
 
       export namespace Filters {
@@ -3626,32 +3726,32 @@ export namespace BulkOperationExportParams {
           values: Array<'Go Solo' | 'Blocker' | 'Play' | 'Attack' | 'Flip'>;
         }
 
-        export interface Cost {
+        export interface CostUnionMember0 {
           op: '=' | '>' | '<';
           value: number;
         }
 
-        export interface Cost2 {
+        export interface CostUnionMember1 {
           min: number;
           max: number;
         }
 
-        export interface Power {
+        export interface PowerUnionMember0 {
           op: '=' | '>' | '<';
           value: number;
         }
 
-        export interface Power2 {
+        export interface PowerUnionMember1 {
           min: number;
           max: number;
         }
 
-        export interface RAM {
+        export interface RAMUnionMember0 {
           op: '=' | '>' | '<';
           value: number;
         }
 
-        export interface RAM2 {
+        export interface RAMUnionMember1 {
           min: number;
           max: number;
         }
@@ -3814,9 +3914,9 @@ export namespace BulkOperationExportParams {
         variant?: Filters.Variant;
         aspects?: Filters.Aspects;
         arenaType?: Filters.ArenaType;
-        cost?: Filters.Cost | Filters.Cost2;
-        power?: Filters.Power | Filters.Power2;
-        hp?: Filters.Hp | Filters.Hp2;
+        cost?: Filters.CostUnionMember0 | Filters.CostUnionMember1;
+        power?: Filters.PowerUnionMember0 | Filters.PowerUnionMember1;
+        hp?: Filters.HpUnionMember0 | Filters.HpUnionMember1;
       }
 
       export namespace Filters {
@@ -3902,32 +4002,32 @@ export namespace BulkOperationExportParams {
           values: Array<'Ground' | 'Space'>;
         }
 
-        export interface Cost {
+        export interface CostUnionMember0 {
           op: '=' | '>' | '<';
           value: number;
         }
 
-        export interface Cost2 {
+        export interface CostUnionMember1 {
           min: number;
           max: number;
         }
 
-        export interface Power {
+        export interface PowerUnionMember0 {
           op: '=' | '>' | '<';
           value: number;
         }
 
-        export interface Power2 {
+        export interface PowerUnionMember1 {
           min: number;
           max: number;
         }
 
-        export interface Hp {
+        export interface HpUnionMember0 {
           op: '=' | '>' | '<';
           value: number;
         }
 
-        export interface Hp2 {
+        export interface HpUnionMember1 {
           min: number;
           max: number;
         }
@@ -4014,9 +4114,9 @@ export namespace BulkOperationExportParams {
         cardType?: Filters.CardType;
         group?: Filters.Group;
         keywords?: Filters.Keywords;
-        chakra?: Filters.Chakra | Filters.Chakra2;
-        power?: Filters.Power | Filters.Power2;
-        points?: Filters.Points | Filters.Points2;
+        chakra?: Filters.ChakraUnionMember0 | Filters.ChakraUnionMember1;
+        power?: Filters.PowerUnionMember0 | Filters.PowerUnionMember1;
+        points?: Filters.PointsUnionMember0 | Filters.PointsUnionMember1;
       }
 
       export namespace Filters {
@@ -4114,32 +4214,32 @@ export namespace BulkOperationExportParams {
           >;
         }
 
-        export interface Chakra {
+        export interface ChakraUnionMember0 {
           op: '=' | '>' | '<';
           value: number;
         }
 
-        export interface Chakra2 {
+        export interface ChakraUnionMember1 {
           min: number;
           max: number;
         }
 
-        export interface Power {
+        export interface PowerUnionMember0 {
           op: '=' | '>' | '<';
           value: number;
         }
 
-        export interface Power2 {
+        export interface PowerUnionMember1 {
           min: number;
           max: number;
         }
 
-        export interface Points {
+        export interface PointsUnionMember0 {
           op: '=' | '>' | '<';
           value: number;
         }
 
-        export interface Points2 {
+        export interface PointsUnionMember1 {
           min: number;
           max: number;
         }
@@ -4166,11 +4266,11 @@ export namespace BulkOperationExportParams {
         cardType?: Filters.CardType;
         cardClass?: Filters.CardClass;
         costType?: Filters.CostType;
-        costValue?: Filters.CostValue | Filters.CostValue2;
-        power?: Filters.Power | Filters.Power2;
-        life?: Filters.Life | Filters.Life2;
-        durability?: Filters.Durability | Filters.Durability2;
-        level?: Filters.Level | Filters.Level2;
+        costValue?: Filters.CostValueUnionMember0 | Filters.CostValueUnionMember1;
+        power?: Filters.PowerUnionMember0 | Filters.PowerUnionMember1;
+        life?: Filters.LifeUnionMember0 | Filters.LifeUnionMember1;
+        durability?: Filters.DurabilityUnionMember0 | Filters.DurabilityUnionMember1;
+        level?: Filters.LevelUnionMember0 | Filters.LevelUnionMember1;
         speed?: Filters.Speed;
       }
 
@@ -4300,52 +4400,52 @@ export namespace BulkOperationExportParams {
           values: Array<'Memory' | 'Reserve' | 'None'>;
         }
 
-        export interface CostValue {
+        export interface CostValueUnionMember0 {
           op: '=' | '>' | '<';
           value: number;
         }
 
-        export interface CostValue2 {
+        export interface CostValueUnionMember1 {
           min: number;
           max: number;
         }
 
-        export interface Power {
+        export interface PowerUnionMember0 {
           op: '=' | '>' | '<';
           value: number;
         }
 
-        export interface Power2 {
+        export interface PowerUnionMember1 {
           min: number;
           max: number;
         }
 
-        export interface Life {
+        export interface LifeUnionMember0 {
           op: '=' | '>' | '<';
           value: number;
         }
 
-        export interface Life2 {
+        export interface LifeUnionMember1 {
           min: number;
           max: number;
         }
 
-        export interface Durability {
+        export interface DurabilityUnionMember0 {
           op: '=' | '>' | '<';
           value: number;
         }
 
-        export interface Durability2 {
+        export interface DurabilityUnionMember1 {
           min: number;
           max: number;
         }
 
-        export interface Level {
+        export interface LevelUnionMember0 {
           op: '=' | '>' | '<';
           value: number;
         }
 
-        export interface Level2 {
+        export interface LevelUnionMember1 {
           min: number;
           max: number;
         }
@@ -4376,10 +4476,10 @@ export namespace BulkOperationExportParams {
         cardType?: Filters.CardType;
         subtypes?: Filters.Subtypes;
         variant?: Filters.Variant;
-        supplyCost?: Filters.SupplyCost | Filters.SupplyCost2;
-        influence?: Filters.Influence | Filters.Influence2;
-        attack?: Filters.Attack | Filters.Attack2;
-        health?: Filters.Health | Filters.Health2;
+        supplyCost?: Filters.SupplyCostUnionMember0 | Filters.SupplyCostUnionMember1;
+        influence?: Filters.InfluenceUnionMember0 | Filters.InfluenceUnionMember1;
+        attack?: Filters.AttackUnionMember0 | Filters.AttackUnionMember1;
+        health?: Filters.HealthUnionMember0 | Filters.HealthUnionMember1;
       }
 
       export namespace Filters {
@@ -4478,42 +4578,42 @@ export namespace BulkOperationExportParams {
           values: Array<'Normal' | 'Serialized' | 'Framebreak' | 'Signature'>;
         }
 
-        export interface SupplyCost {
+        export interface SupplyCostUnionMember0 {
           op: '=' | '>' | '<';
           value: number;
         }
 
-        export interface SupplyCost2 {
+        export interface SupplyCostUnionMember1 {
           min: number;
           max: number;
         }
 
-        export interface Influence {
+        export interface InfluenceUnionMember0 {
           op: '=' | '>' | '<';
           value: number;
         }
 
-        export interface Influence2 {
+        export interface InfluenceUnionMember1 {
           min: number;
           max: number;
         }
 
-        export interface Attack {
+        export interface AttackUnionMember0 {
           op: '=' | '>' | '<';
           value: number;
         }
 
-        export interface Attack2 {
+        export interface AttackUnionMember1 {
           min: number;
           max: number;
         }
 
-        export interface Health {
+        export interface HealthUnionMember0 {
           op: '=' | '>' | '<';
           value: number;
         }
 
-        export interface Health2 {
+        export interface HealthUnionMember1 {
           min: number;
           max: number;
         }
@@ -4536,9 +4636,9 @@ export namespace BulkOperationExportParams {
         rarity?: Filters.Rarity;
         color?: Filters.Color;
         type?: Filters.Type;
-        power?: Filters.Power | Filters.Power2;
-        comboPower?: Filters.ComboPower | Filters.ComboPower2;
-        energyCost?: Filters.EnergyCost | Filters.EnergyCost2;
+        power?: Filters.PowerUnionMember0 | Filters.PowerUnionMember1;
+        comboPower?: Filters.ComboPowerUnionMember0 | Filters.ComboPowerUnionMember1;
+        energyCost?: Filters.EnergyCostUnionMember0 | Filters.EnergyCostUnionMember1;
       }
 
       export namespace Filters {
@@ -4573,32 +4673,32 @@ export namespace BulkOperationExportParams {
           values: Array<'Leader' | 'Battle' | 'Extra' | 'Energy Marker' | 'Code Card'>;
         }
 
-        export interface Power {
+        export interface PowerUnionMember0 {
           op: '=' | '>' | '<';
           value: number;
         }
 
-        export interface Power2 {
+        export interface PowerUnionMember1 {
           min: number;
           max: number;
         }
 
-        export interface ComboPower {
+        export interface ComboPowerUnionMember0 {
           op: '=' | '>' | '<';
           value: number;
         }
 
-        export interface ComboPower2 {
+        export interface ComboPowerUnionMember1 {
           min: number;
           max: number;
         }
 
-        export interface EnergyCost {
+        export interface EnergyCostUnionMember0 {
           op: '=' | '>' | '<';
           value: number;
         }
 
-        export interface EnergyCost2 {
+        export interface EnergyCostUnionMember1 {
           min: number;
           max: number;
         }
@@ -4622,8 +4722,8 @@ export namespace BulkOperationExportParams {
         color?: Filters.Color;
         type?: Filters.Type;
         era?: Filters.Era;
-        power?: Filters.Power | Filters.Power2;
-        comboPower?: Filters.ComboPower | Filters.ComboPower2;
+        power?: Filters.PowerUnionMember0 | Filters.PowerUnionMember1;
+        comboPower?: Filters.ComboPowerUnionMember0 | Filters.ComboPowerUnionMember1;
       }
 
       export namespace Filters {
@@ -4750,22 +4850,22 @@ export namespace BulkOperationExportParams {
           >;
         }
 
-        export interface Power {
+        export interface PowerUnionMember0 {
           op: '=' | '>' | '<';
           value: number;
         }
 
-        export interface Power2 {
+        export interface PowerUnionMember1 {
           min: number;
           max: number;
         }
 
-        export interface ComboPower {
+        export interface ComboPowerUnionMember0 {
           op: '=' | '>' | '<';
           value: number;
         }
 
-        export interface ComboPower2 {
+        export interface ComboPowerUnionMember1 {
           min: number;
           max: number;
         }
@@ -4788,10 +4888,10 @@ export namespace BulkOperationExportParams {
         rarity?: Filters.Rarity;
         color?: Filters.Color;
         type?: Filters.Type;
-        level?: Filters.Level | Filters.Level2;
-        cost?: Filters.Cost | Filters.Cost2;
-        attackPoints?: Filters.AttackPoints | Filters.AttackPoints2;
-        hitPoints?: Filters.HitPoints | Filters.HitPoints2;
+        level?: Filters.LevelUnionMember0 | Filters.LevelUnionMember1;
+        cost?: Filters.CostUnionMember0 | Filters.CostUnionMember1;
+        attackPoints?: Filters.AttackPointsUnionMember0 | Filters.AttackPointsUnionMember1;
+        hitPoints?: Filters.HitPointsUnionMember0 | Filters.HitPointsUnionMember1;
       }
 
       export namespace Filters {
@@ -4836,42 +4936,42 @@ export namespace BulkOperationExportParams {
           values: Array<'Unit' | 'Pilot' | 'Command' | 'Base' | 'Resource' | 'EX Base' | 'EX Resource'>;
         }
 
-        export interface Level {
+        export interface LevelUnionMember0 {
           op: '=' | '>' | '<';
           value: number;
         }
 
-        export interface Level2 {
+        export interface LevelUnionMember1 {
           min: number;
           max: number;
         }
 
-        export interface Cost {
+        export interface CostUnionMember0 {
           op: '=' | '>' | '<';
           value: number;
         }
 
-        export interface Cost2 {
+        export interface CostUnionMember1 {
           min: number;
           max: number;
         }
 
-        export interface AttackPoints {
+        export interface AttackPointsUnionMember0 {
           op: '=' | '>' | '<';
           value: number;
         }
 
-        export interface AttackPoints2 {
+        export interface AttackPointsUnionMember1 {
           min: number;
           max: number;
         }
 
-        export interface HitPoints {
+        export interface HitPointsUnionMember0 {
           op: '=' | '>' | '<';
           value: number;
         }
 
-        export interface HitPoints2 {
+        export interface HitPointsUnionMember1 {
           min: number;
           max: number;
         }
@@ -4905,11 +5005,11 @@ export namespace BulkOperationExportParams {
         timingRestrictions?: Filters.TimingRestrictions;
         keywords?: Filters.Keywords;
         origins?: Filters.Origins;
-        maxShieldValue?: Filters.MaxShieldValue | Filters.MaxShieldValue2;
-        maxLifeValue?: Filters.MaxLifeValue | Filters.MaxLifeValue2;
-        coreCost?: Filters.CoreCost | Filters.CoreCost2;
-        damageValue?: Filters.DamageValue | Filters.DamageValue2;
-        chargeValue?: Filters.ChargeValue | Filters.ChargeValue2;
+        maxShieldValue?: Filters.MaxShieldValueUnionMember0 | Filters.MaxShieldValueUnionMember1;
+        maxLifeValue?: Filters.MaxLifeValueUnionMember0 | Filters.MaxLifeValueUnionMember1;
+        coreCost?: Filters.CoreCostUnionMember0 | Filters.CoreCostUnionMember1;
+        damageValue?: Filters.DamageValueUnionMember0 | Filters.DamageValueUnionMember1;
+        chargeValue?: Filters.ChargeValueUnionMember0 | Filters.ChargeValueUnionMember1;
       }
 
       export namespace Filters {
@@ -5101,52 +5201,52 @@ export namespace BulkOperationExportParams {
           >;
         }
 
-        export interface MaxShieldValue {
+        export interface MaxShieldValueUnionMember0 {
           op: '=' | '>' | '<';
           value: number;
         }
 
-        export interface MaxShieldValue2 {
+        export interface MaxShieldValueUnionMember1 {
           min: number;
           max: number;
         }
 
-        export interface MaxLifeValue {
+        export interface MaxLifeValueUnionMember0 {
           op: '=' | '>' | '<';
           value: number;
         }
 
-        export interface MaxLifeValue2 {
+        export interface MaxLifeValueUnionMember1 {
           min: number;
           max: number;
         }
 
-        export interface CoreCost {
+        export interface CoreCostUnionMember0 {
           op: '=' | '>' | '<';
           value: number;
         }
 
-        export interface CoreCost2 {
+        export interface CoreCostUnionMember1 {
           min: number;
           max: number;
         }
 
-        export interface DamageValue {
+        export interface DamageValueUnionMember0 {
           op: '=' | '>' | '<';
           value: number;
         }
 
-        export interface DamageValue2 {
+        export interface DamageValueUnionMember1 {
           min: number;
           max: number;
         }
 
-        export interface ChargeValue {
+        export interface ChargeValueUnionMember0 {
           op: '=' | '>' | '<';
           value: number;
         }
 
-        export interface ChargeValue2 {
+        export interface ChargeValueUnionMember1 {
           min: number;
           max: number;
         }
@@ -5173,9 +5273,9 @@ export namespace BulkOperationExportParams {
         color?: Filters.Color;
         types?: Filters.Types;
         aptitudes?: Filters.Aptitudes;
-        cost?: Filters.Cost | Filters.Cost2;
-        power?: Filters.Power | Filters.Power2;
-        attack?: Filters.Attack | Filters.Attack2;
+        cost?: Filters.CostUnionMember0 | Filters.CostUnionMember1;
+        power?: Filters.PowerUnionMember0 | Filters.PowerUnionMember1;
+        attack?: Filters.AttackUnionMember0 | Filters.AttackUnionMember1;
       }
 
       export namespace Filters {
@@ -5279,32 +5379,32 @@ export namespace BulkOperationExportParams {
           >;
         }
 
-        export interface Cost {
+        export interface CostUnionMember0 {
           op: '=' | '>' | '<';
           value: number;
         }
 
-        export interface Cost2 {
+        export interface CostUnionMember1 {
           min: number;
           max: number;
         }
 
-        export interface Power {
+        export interface PowerUnionMember0 {
           op: '=' | '>' | '<';
           value: number;
         }
 
-        export interface Power2 {
+        export interface PowerUnionMember1 {
           min: number;
           max: number;
         }
 
-        export interface Attack {
+        export interface AttackUnionMember0 {
           op: '=' | '>' | '<';
           value: number;
         }
 
-        export interface Attack2 {
+        export interface AttackUnionMember1 {
           min: number;
           max: number;
         }
@@ -5328,10 +5428,10 @@ export namespace BulkOperationExportParams {
         languages?: Filters.Languages;
         element?: Filters.Element;
         category?: Filters.Category;
-        ikzCost?: Filters.IkzCost | Filters.IkzCost2;
-        attack?: Filters.Attack | Filters.Attack2;
-        health?: Filters.Health | Filters.Health2;
-        gatePower?: Filters.GatePower | Filters.GatePower2;
+        ikzCost?: Filters.IkzCostUnionMember0 | Filters.IkzCostUnionMember1;
+        attack?: Filters.AttackUnionMember0 | Filters.AttackUnionMember1;
+        health?: Filters.HealthUnionMember0 | Filters.HealthUnionMember1;
+        gatePower?: Filters.GatePowerUnionMember0 | Filters.GatePowerUnionMember1;
       }
 
       export namespace Filters {
@@ -5409,42 +5509,42 @@ export namespace BulkOperationExportParams {
           values: Array<'Entity' | 'Spell' | 'Weapon' | 'Leader' | 'Gate' | 'IKZ'>;
         }
 
-        export interface IkzCost {
+        export interface IkzCostUnionMember0 {
           op: '=' | '>' | '<';
           value: number;
         }
 
-        export interface IkzCost2 {
+        export interface IkzCostUnionMember1 {
           min: number;
           max: number;
         }
 
-        export interface Attack {
+        export interface AttackUnionMember0 {
           op: '=' | '>' | '<';
           value: number;
         }
 
-        export interface Attack2 {
+        export interface AttackUnionMember1 {
           min: number;
           max: number;
         }
 
-        export interface Health {
+        export interface HealthUnionMember0 {
           op: '=' | '>' | '<';
           value: number;
         }
 
-        export interface Health2 {
+        export interface HealthUnionMember1 {
           min: number;
           max: number;
         }
 
-        export interface GatePower {
+        export interface GatePowerUnionMember0 {
           op: '=' | '>' | '<';
           value: number;
         }
 
-        export interface GatePower2 {
+        export interface GatePowerUnionMember1 {
           min: number;
           max: number;
         }
@@ -5470,9 +5570,9 @@ export namespace BulkOperationExportParams {
         cardClass?: Filters.CardClass;
         abilityType?: Filters.AbilityType;
         rank?: Filters.Rank;
-        aura?: Filters.Aura | Filters.Aura2;
-        force?: Filters.Force | Filters.Force2;
-        comboBonus?: Filters.ComboBonus | Filters.ComboBonus2;
+        aura?: Filters.AuraUnionMember0 | Filters.AuraUnionMember1;
+        force?: Filters.ForceUnionMember0 | Filters.ForceUnionMember1;
+        comboBonus?: Filters.ComboBonusUnionMember0 | Filters.ComboBonusUnionMember1;
       }
 
       export namespace Filters {
@@ -5548,32 +5648,32 @@ export namespace BulkOperationExportParams {
           values: Array<'B' | 'M' | 'S' | 'Star'>;
         }
 
-        export interface Aura {
+        export interface AuraUnionMember0 {
           op: '=' | '>' | '<';
           value: number;
         }
 
-        export interface Aura2 {
+        export interface AuraUnionMember1 {
           min: number;
           max: number;
         }
 
-        export interface Force {
+        export interface ForceUnionMember0 {
           op: '=' | '>' | '<';
           value: number;
         }
 
-        export interface Force2 {
+        export interface ForceUnionMember1 {
           min: number;
           max: number;
         }
 
-        export interface ComboBonus {
+        export interface ComboBonusUnionMember0 {
           op: '=' | '>' | '<';
           value: number;
         }
 
-        export interface ComboBonus2 {
+        export interface ComboBonusUnionMember1 {
           min: number;
           max: number;
         }
@@ -5700,7 +5800,7 @@ export namespace BulkOperationUpdateParams {
     /**
      * Quantity change: `{"set": n}` replaces the quantity, `{"adjust": n}` adds or removes cards — one or the other, never both. A change that would leave zero or fewer cards is rejected — use `DELETE /v1/inventory/{inventoryId}` to remove a line.
      */
-    quantity?: Item.Quantity | Item.Quantity2;
+    quantity?: Item.QuantityUnionMember0 | Item.QuantityUnionMember1;
     /**
      * New condition: `NM`, `LP`, `MP`, `HP`, or `DMG`.
      */
@@ -5743,7 +5843,8 @@ export namespace BulkOperationUpdateParams {
       | 'Serialized Gold'
       | 'Holographic'
       | 'Embossed'
-      | 'Holofoil';
+      | 'Holofoil'
+      | 'Gold Stamp';
     /**
      * New free-text note for the line, shown to buyers on your Marketplace listing. Pass `null` to remove it.
      * @maxLength 2000
@@ -5763,7 +5864,7 @@ export namespace BulkOperationUpdateParams {
     /**
      * How to change the line's tags: `{"set": [...]}` replaces the whole set (`{"set": []}` clears them), `{"add": [...]}` adds without removing others, `{"remove": [...]}` removes only the ones you name. Choose exactly one. Every name must match one of your existing tags.
      */
-    tags?: Item.Tags | Item.Tags2 | Item.Tags3;
+    tags?: Item.TagsUnionMember0 | Item.TagsUnionMember1 | Item.TagsUnionMember2;
     /**
      * Put the line up for sale on the Marketplace at this price, or change the price of a line that is already for sale. Pass `null` to take the line off sale. With `count`, only those cards take the new listing.
      */
@@ -5777,7 +5878,7 @@ export namespace BulkOperationUpdateParams {
   }
 
   export namespace Item {
-    export interface Quantity {
+    export interface QuantityUnionMember0 {
       /**
        * The line's new total quantity.
        * @minimum 1
@@ -5786,7 +5887,7 @@ export namespace BulkOperationUpdateParams {
       set: number;
     }
 
-    export interface Quantity2 {
+    export interface QuantityUnionMember1 {
       /**
        * Cards to add (positive) or remove (negative).
        * @minimum -9007199254740991
@@ -5795,7 +5896,7 @@ export namespace BulkOperationUpdateParams {
       adjust: number;
     }
 
-    export interface Tags {
+    export interface TagsUnionMember0 {
       /**
        * Replace the line's tags with exactly these. Send `[]` to remove all tags.
        * @maxItems 50
@@ -5803,7 +5904,7 @@ export namespace BulkOperationUpdateParams {
       set: Array<string>;
     }
 
-    export interface Tags2 {
+    export interface TagsUnionMember1 {
       /**
        * Add these tags to the line, keeping the ones it already has.
        * @minItems 1
@@ -5812,7 +5913,7 @@ export namespace BulkOperationUpdateParams {
       add: Array<string>;
     }
 
-    export interface Tags3 {
+    export interface TagsUnionMember2 {
       /**
        * Remove these tags from the line, leaving the ones you don't list.
        * @minItems 1
@@ -5844,11 +5945,11 @@ export interface BulkOperationUpdateResponse {
   /**
    * One result per item you sent, in the same order. `status` is `ok` when the item's changes were applied and `error` when the item was rejected.
    */
-  results: Array<BulkOperationUpdateResponse.Result | BulkOperationUpdateResponse.Result2>;
+  results: Array<BulkOperationUpdateResponse.UnionMember0 | BulkOperationUpdateResponse.UnionMember1>;
 }
 
 export namespace BulkOperationUpdateResponse {
-  export interface Result {
+  export interface UnionMember0 {
     /**
      * The position of the item in the `items` array you sent, starting at 0.
      * @minimum -9007199254740991
@@ -5865,7 +5966,7 @@ export namespace BulkOperationUpdateResponse {
     inventoryId: string;
   }
 
-  export interface Result2 {
+  export interface UnionMember1 {
     /**
      * The position of the item in the `items` array you sent, starting at 0.
      * @minimum -9007199254740991
@@ -5877,7 +5978,7 @@ export namespace BulkOperationUpdateResponse {
      */
     status: 'error';
     /**
-     * Why the item was rejected. `NOT_FOUND`: no live line of yours matches the item's `inventoryId` or `customId`. `INSUFFICIENT_QUANTITY`: the quantity change would leave zero or fewer cards. `INVALID_COUNT`: `count` is higher than the line's quantity. `INVALID_ITEM`: the item's fields cannot be applied together, or another item in the call already changes the same line (the reason is in `data`). `INVALID_FINISH`: the product does not exist in this finish. `INVALID_LANGUAGE`: the product does not exist in this language. `LOCATION_NOT_FOUND`: the `location` name matches none of your locations. `TAG_NOT_FOUND`: a `tags` name matches none of your tags. `SELLER_ACCOUNT_NOT_ACTIVE`: the item sets a `listing` on a line that is not for sale, and your seller account is suspended or banned. `CURRENCY_MISMATCH`: the `listing` price is not in your seller currency (`data` carries the `provided` and `expected` currencies).
+     * Why the item was rejected. `NOT_FOUND`: no live line of yours matches the item's `inventoryId` or `customId`. `INSUFFICIENT_QUANTITY`: the quantity change would leave zero or fewer cards. `INVALID_COUNT`: `count` is higher than the line's quantity. `INVALID_ITEM`: the item's fields cannot be applied together, or another item in the call already changes the same line (the reason is in `data`). `INVALID_FINISH`: the product does not exist in this finish. `INVALID_LANGUAGE`: the product does not exist in this language. `LOCATION_NOT_FOUND`: the `location` name matches none of your locations. `TAG_NOT_FOUND`: a `tags` name matches none of your tags. `SELLER_ACCOUNT_NOT_ACTIVE`: the item sets a `listing` on a line that is not for sale, and your seller account is suspended or banned. `CURRENCY_MISMATCH`: the `listing` price is not in your seller currency (`data` carries the `provided` and `expected` currencies). `UNRELEASED_SEALED_PRO_ONLY`: the item sets a `listing` on a line that is not for sale and you are not a pro seller: only pro sellers list a sealed product whose set is not released yet; it sells as a pre-order shipping on the release date. Changing the price or quantity of a line already for sale is never refused.
      */
     code:
       | 'NOT_FOUND'
@@ -5889,7 +5990,8 @@ export namespace BulkOperationUpdateResponse {
       | 'LOCATION_NOT_FOUND'
       | 'TAG_NOT_FOUND'
       | 'SELLER_ACCOUNT_NOT_ACTIVE'
-      | 'CURRENCY_MISMATCH';
+      | 'CURRENCY_MISMATCH'
+      | 'UNRELEASED_SEALED_PRO_ONLY';
     /**
      * The values that caused the rejection, e.g. the line's available quantity.
      */

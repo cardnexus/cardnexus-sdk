@@ -5,10 +5,14 @@ import { getRequiredHeader, type HeadersLike } from '../internal/headers';
 import { verifyWebhookSignature } from '../internal/webhook-verify';
 
 export class Webhooks extends APIResource {
-  unwrap(
-    body: string,
-    { headers, key }: { headers: Record<string, string>; key?: string },
-  ): ParsedWebhookEvent {
+  /**
+   * Verifies that `body` was signed with the webhook key, then parses it into a typed event.
+   *
+   * A refused delivery throws `WebhookVerificationError`; `isWebhookVerificationError` recognises it with
+   * no setup. For `instanceof` against the `standardwebhooks` class of that name to match it in every
+   * runtime, pass that class to `registerWebhookErrorClass` once at startup.
+   */
+  unwrap(body: string, { headers, key }: { headers: HeadersLike; key?: string }): ParsedWebhookEvent {
     const keyStr: string | null = key === undefined ? this._client.webhookSecret : key;
     if (keyStr === null) throw new Error('Webhook key must not be null in order to unwrap');
     verifyWebhookSignature(body, headers, keyStr);
@@ -19,6 +23,10 @@ export class Webhooks extends APIResource {
    * Verifies that `body` was signed with the webhook key, throwing when it was not.
    *
    * `key` defaults to the client's `webhookSecret`. A missing signature header throws too.
+   *
+   * A refused delivery throws `WebhookVerificationError`; `isWebhookVerificationError` recognises it with
+   * no setup. For `instanceof` against the `standardwebhooks` class of that name to match it in every
+   * runtime, pass that class to `registerWebhookErrorClass` once at startup.
    */
   verifySignature(
     body: string,
@@ -30,15 +38,10 @@ export class Webhooks extends APIResource {
       throw new Error(
         'The webhook secret must either be set using the env var, CARDNEXUS_WEBHOOK_SECRET, on the client class, or passed to this function',
       );
-    verifyWebhookSignature(
-      body,
-      {
-        'webhook-id': getRequiredHeader(headers, 'webhook-id'),
-        'webhook-timestamp': getRequiredHeader(headers, 'webhook-timestamp'),
-        'webhook-signature': getRequiredHeader(headers, 'webhook-signature'),
-      },
-      keyStr,
-    );
+    getRequiredHeader(headers, 'webhook-id');
+    getRequiredHeader(headers, 'webhook-timestamp');
+    getRequiredHeader(headers, 'webhook-signature');
+    verifyWebhookSignature(body, headers, keyStr);
   }
 
   /**
@@ -287,6 +290,16 @@ export namespace OrderCreatedWebhookEvent {
      */
     shippingManagedByCardNexus: boolean;
     /**
+     * The ship-by deadline. Once it passes with the order still `pending_shipment`, the order is cancelled automatically. `order.ship_by.changed` fires when it moves.
+     * @format date-time
+     */
+    shipBy: string | null;
+    /**
+     * Pre-orders only: the day the seller ships from, as `YYYY-MM-DD`; `shipBy` counts from it. `null` on an order that ships now.
+     * @format date
+     */
+    shipsOn: string | null;
+    /**
      * When the order was placed.
      * @format date-time
      */
@@ -485,7 +498,7 @@ export namespace MessageReceivedWebhookEvent {
     /**
      * What the conversation is about: `type: "order"` or `type: "offer"`. Switch on `context.type` so conversation types added later don't break your integration.
      */
-    context: Data.Context | Data.Context2;
+    context: Data.UnionMember0 | Data.UnionMember1;
     sender: Data.Sender;
     /**
      * When the message was sent.
@@ -499,7 +512,7 @@ export namespace MessageReceivedWebhookEvent {
   }
 
   export namespace Data {
-    export interface Context {
+    export interface UnionMember0 {
       type: 'order';
       /**
        * The order the conversation is attached to.
@@ -515,7 +528,7 @@ export namespace MessageReceivedWebhookEvent {
       yourRole: 'buyer' | 'seller';
     }
 
-    export interface Context2 {
+    export interface UnionMember1 {
       type: 'offer';
       /**
        * The offer the conversation is attached to. Fetch it with `GET /v1/offers/{offerId}`.
@@ -664,11 +677,11 @@ export interface InventoryImportCompletedWebhookEvent {
   /**
    * The finished import job. `status` tells the two shapes apart: a `completed` job carries per-row counts and, when rows failed, an error-report link; a `failed` job carries a `null` report link.
    */
-  data: InventoryImportCompletedWebhookEvent.Data | InventoryImportCompletedWebhookEvent.Data2;
+  data: InventoryImportCompletedWebhookEvent.UnionMember0 | InventoryImportCompletedWebhookEvent.UnionMember1;
 }
 
 export namespace InventoryImportCompletedWebhookEvent {
-  export interface Data {
+  export interface UnionMember0 {
     /**
      * The import job's unique identifier, as returned when you started the import.
      */
@@ -680,14 +693,14 @@ export namespace InventoryImportCompletedWebhookEvent {
     /**
      * Per-row outcome of the import.
      */
-    counts: Data.Counts;
+    counts: UnionMember0.Counts;
     /**
      * A time-limited link to a report describing the rows that could not be imported. `null` when every row succeeded.
      */
     errorReportUrl: string | null;
   }
 
-  export namespace Data {
+  export namespace UnionMember0 {
     export interface Counts {
       /**
        * Total number of rows in the file you submitted.
@@ -710,7 +723,7 @@ export namespace InventoryImportCompletedWebhookEvent {
     }
   }
 
-  export interface Data2 {
+  export interface UnionMember1 {
     /**
      * The import job's unique identifier, as returned when you started the import.
      */
@@ -722,14 +735,14 @@ export namespace InventoryImportCompletedWebhookEvent {
     /**
      * Per-row outcome of the import.
      */
-    counts: Data2.Counts;
+    counts: UnionMember1.Counts;
     /**
      * Always `null`: a failed import produces no row report.
      */
     errorReportUrl: null;
   }
 
-  export namespace Data2 {
+  export namespace UnionMember1 {
     export interface Counts {
       /**
        * Total number of rows in the file you submitted.
@@ -767,11 +780,11 @@ export interface InventoryExportCompletedWebhookEvent {
   /**
    * The finished export job. `status` tells the two shapes apart: a `completed` job carries a download link, a `failed` job carries `null` link fields.
    */
-  data: InventoryExportCompletedWebhookEvent.Data | InventoryExportCompletedWebhookEvent.Data2;
+  data: InventoryExportCompletedWebhookEvent.UnionMember0 | InventoryExportCompletedWebhookEvent.UnionMember1;
 }
 
 export namespace InventoryExportCompletedWebhookEvent {
-  export interface Data {
+  export interface UnionMember0 {
     /**
      * The export job's unique identifier, as returned when you started the export.
      */
@@ -791,7 +804,7 @@ export namespace InventoryExportCompletedWebhookEvent {
     expiresAt: string;
   }
 
-  export interface Data2 {
+  export interface UnionMember1 {
     /**
      * The export job's unique identifier, as returned when you started the export.
      */

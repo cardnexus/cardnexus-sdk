@@ -4,6 +4,11 @@ export { CardNexusPublicAPI as default } from './client.js';
 
 export { type Uploadable, toFile } from './core/uploads';
 export { APIPromise } from './api-promise';
+export {
+  WebhookVerificationError,
+  isWebhookVerificationError,
+  registerWebhookErrorClass,
+} from './internal/webhook-verify';
 export { CardNexusPublicAPI, type ClientOptions, type AuthTokenProvider } from './client.js';
 export {
   CardNexusPublicAPIError,

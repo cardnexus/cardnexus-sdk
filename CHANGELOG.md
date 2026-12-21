@@ -1,5 +1,49 @@
 # Changelog
 
+## [0.5.0](https://github.com/cardnexus/cardnexus-sdk/compare/v0.4.0...v0.5.0) (2026-12-21)
+
+
+### ⚠ BREAKING CHANGES
+
+* **api:** 2444 breaking changes to the SDK surface.
+    - enum-values `LineListParams.finish` — values differ — only after: [Gold Stamp], only before: [—] (breaking: new enum value; breaks exhaustive switches and matches)
+    - enum-values `ListingListParams.finish` — values differ — only after: [Gold Stamp], only before: [—] (breaking: new enum value; breaks exhaustive switches and matches)
+    - enum-values `GET /optimizer/runs/{p}→.result.options[].sellers[].items[].finish` — values differ — only after: [Gold Stamp], only before: [—] (breaking: new enum value; breaks exhaustive switches and matches)
+    - …and 2441 more breaking changes (see the commit body)
+* **api:** 22 breaking changes to the SDK surface.
+    - Property `card_product.availability` shape changed (`object`).
+    - Property `sealed_product.availability` shape changed (`object`).
+    - Property `card_product_detail.availability` shape changed (`object`).
+    - Property `sealed_product_detail.availability` shape changed (`object`).
+    - Added required property `order_line_item.uniqueKinds`.
+    - Added required property `sale.shipsOn`.
+    - Property `sale.items` shape changed (`Array<object>`).
+    - Property `sale.actions` shape changed (`Array<object>`).
+    - Added required property `sale_detail.shipsOn`.
+    - Property `sale_detail.items` shape changed (`Array<object>`).
+    - Property `sale_detail.actions` shape changed (`Array<object>`).
+    - Added required property `purchase.shipsOn`.
+    - Property `purchase.actions` shape changed (`Array<object>`).
+    - Added required property `purchase_detail.shipsOn`.
+    - Property `purchase_detail.actions` shape changed (`Array<object>`).
+    - Added required property `product_listing.uniqueKinds`.
+    - Added required property `cart_item.uniqueKinds`.
+    - Added required property `cart_item.shipsOn`.
+    - Added required property `cart_seller_group.shipments`.
+    - Removed schema `forbidden_error_data`.
+    - Removed schema `rate_limit_error_data`.
+    - Removed schema `validation_error_data`.
+
+### Features
+
+* **api:** update property card_product.availability (+23 more changes) ([f1219e3](https://github.com/cardnexus/cardnexus-sdk/commit/f1219e30fb6ca3cf2acd4cf8897c74f6bf58e7a8))
+* **api:** update SDK surface (4860 changes) ([eea71f9](https://github.com/cardnexus/cardnexus-sdk/commit/eea71f939fd1105ad799f00bde5bda6e0e623b62))
+
+
+### Chores
+
+* **api:** regenerate SDK ([7fbff21](https://github.com/cardnexus/cardnexus-sdk/commit/7fbff212589c413b5a874c19587cf53490ccd2ce))
+
 ## [0.4.0](https://github.com/cardnexus/cardnexus-sdk/compare/v0.3.0...v0.4.0) (2026-11-02)
 
 

@@ -122,7 +122,8 @@ export namespace ListItemCreateParams {
       | 'Serialized Gold'
       | 'Holographic'
       | 'Embossed'
-      | 'Holofoil';
+      | 'Holofoil'
+      | 'Gold Stamp';
     /**
      * The card's language as a short code, e.g. `en`, `fr`.
      */
