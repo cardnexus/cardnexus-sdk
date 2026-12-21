@@ -310,7 +310,8 @@ export namespace RunCreateParams {
       | 'Serialized Gold'
       | 'Holographic'
       | 'Embossed'
-      | 'Holofoil';
+      | 'Holofoil'
+      | 'Gold Stamp';
     /**
      * Acceptable languages.
      */
@@ -408,7 +409,8 @@ export namespace RunCreateParams {
       | 'Serialized Gold'
       | 'Holographic'
       | 'Embossed'
-      | 'Holofoil';
+      | 'Holofoil'
+      | 'Gold Stamp';
     languages?: Array<
       | 'en'
       | 'fr'
@@ -765,7 +767,8 @@ export namespace RunRetrieveResponse {
             | 'Serialized Gold'
             | 'Holographic'
             | 'Embossed'
-            | 'Holofoil';
+            | 'Holofoil'
+            | 'Gold Stamp';
           /**
            * Card condition grade. `null` when the card is graded or the product is sealed.
            */

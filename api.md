@@ -1045,7 +1045,7 @@ Changes a single inventory line — its quantity, condition, language, finish, g
 
 Quantity takes either `{"set": n}` (new total) or `{"adjust": n}` (signed change). A change that would leave zero or fewer cards is rejected with `INSUFFICIENT_QUANTITY` — use `DELETE /v1/inventory/{inventoryId}` to remove a line.
 
-`photos` takes the `url` values of the photos to keep, from the line's `photos`, in the order you want them: a photo you leave out is removed, and `[]` removes every photo. A URL that is not on the line returns `PHOTO_NOT_FOUND`. New photos are uploaded with `PUT /v1/inventory/{inventoryId}/media`.
+`photos` takes the `url` values of the photos to keep, from the line's `photos`, in the order you want them: a photo you leave out is removed, and `[]` removes every photo. A listed line with `uniqueKinds` keeps at least one photo: removing its last one is rejected with `BAD_REQUEST`. A URL that is not on the line returns `PHOTO_NOT_FOUND`. New photos are uploaded with `PUT /v1/inventory/{inventoryId}/media`.
 
 `location` takes a location name, or `null` to move the line to no location. `tags` takes `{"set": [...]}` (replace the whole set, `[]` clears), `{"add": [...]}` (add, keep the rest), or `{"remove": [...]}` (remove only those). `location` and `tags` names must already exist — a name that matches none of your labels returns `LOCATION_NOT_FOUND` or `TAG_NOT_FOUND`. `notes` is your private note; pass `null` to remove it.
 

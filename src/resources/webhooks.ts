@@ -498,7 +498,7 @@ export namespace MessageReceivedWebhookEvent {
     /**
      * What the conversation is about: `type: "order"` or `type: "offer"`. Switch on `context.type` so conversation types added later don't break your integration.
      */
-    context: Data.Context | Data.Context2;
+    context: Data.UnionMember0 | Data.UnionMember1;
     sender: Data.Sender;
     /**
      * When the message was sent.
@@ -512,7 +512,7 @@ export namespace MessageReceivedWebhookEvent {
   }
 
   export namespace Data {
-    export interface Context {
+    export interface UnionMember0 {
       type: 'order';
       /**
        * The order the conversation is attached to.
@@ -528,7 +528,7 @@ export namespace MessageReceivedWebhookEvent {
       yourRole: 'buyer' | 'seller';
     }
 
-    export interface Context2 {
+    export interface UnionMember1 {
       type: 'offer';
       /**
        * The offer the conversation is attached to. Fetch it with `GET /v1/offers/{offerId}`.
@@ -677,11 +677,11 @@ export interface InventoryImportCompletedWebhookEvent {
   /**
    * The finished import job. `status` tells the two shapes apart: a `completed` job carries per-row counts and, when rows failed, an error-report link; a `failed` job carries a `null` report link.
    */
-  data: InventoryImportCompletedWebhookEvent.Data | InventoryImportCompletedWebhookEvent.Data2;
+  data: InventoryImportCompletedWebhookEvent.UnionMember0 | InventoryImportCompletedWebhookEvent.UnionMember1;
 }
 
 export namespace InventoryImportCompletedWebhookEvent {
-  export interface Data {
+  export interface UnionMember0 {
     /**
      * The import job's unique identifier, as returned when you started the import.
      */
@@ -693,14 +693,14 @@ export namespace InventoryImportCompletedWebhookEvent {
     /**
      * Per-row outcome of the import.
      */
-    counts: Data.Counts;
+    counts: UnionMember0.Counts;
     /**
      * A time-limited link to a report describing the rows that could not be imported. `null` when every row succeeded.
      */
     errorReportUrl: string | null;
   }
 
-  export namespace Data {
+  export namespace UnionMember0 {
     export interface Counts {
       /**
        * Total number of rows in the file you submitted.
@@ -723,7 +723,7 @@ export namespace InventoryImportCompletedWebhookEvent {
     }
   }
 
-  export interface Data2 {
+  export interface UnionMember1 {
     /**
      * The import job's unique identifier, as returned when you started the import.
      */
@@ -735,14 +735,14 @@ export namespace InventoryImportCompletedWebhookEvent {
     /**
      * Per-row outcome of the import.
      */
-    counts: Data2.Counts;
+    counts: UnionMember1.Counts;
     /**
      * Always `null`: a failed import produces no row report.
      */
     errorReportUrl: null;
   }
 
-  export namespace Data2 {
+  export namespace UnionMember1 {
     export interface Counts {
       /**
        * Total number of rows in the file you submitted.
@@ -780,11 +780,11 @@ export interface InventoryExportCompletedWebhookEvent {
   /**
    * The finished export job. `status` tells the two shapes apart: a `completed` job carries a download link, a `failed` job carries `null` link fields.
    */
-  data: InventoryExportCompletedWebhookEvent.Data | InventoryExportCompletedWebhookEvent.Data2;
+  data: InventoryExportCompletedWebhookEvent.UnionMember0 | InventoryExportCompletedWebhookEvent.UnionMember1;
 }
 
 export namespace InventoryExportCompletedWebhookEvent {
-  export interface Data {
+  export interface UnionMember0 {
     /**
      * The export job's unique identifier, as returned when you started the export.
      */
@@ -804,7 +804,7 @@ export namespace InventoryExportCompletedWebhookEvent {
     expiresAt: string;
   }
 
-  export interface Data2 {
+  export interface UnionMember1 {
     /**
      * The export job's unique identifier, as returned when you started the export.
      */
