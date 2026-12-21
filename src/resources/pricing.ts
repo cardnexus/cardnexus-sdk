@@ -362,7 +362,8 @@ export interface PricingListHistoryParams {
     | 'Serialized Gold'
     | 'Holographic'
     | 'Embossed'
-    | 'Holofoil';
+    | 'Holofoil'
+    | 'Gold Stamp';
   /**
    * First day of the range, `YYYY-MM-DD`, inclusive. Defaults to 30 days before `to`.
    * @format date
@@ -442,7 +443,8 @@ export namespace PricingListHistoryResponse {
       | 'Serialized Gold'
       | 'Holographic'
       | 'Embossed'
-      | 'Holofoil';
+      | 'Holofoil'
+      | 'Gold Stamp';
     /**
      * Deprecated: removed after 30 November 2026; read `marketValue` instead. Lowest observed price that day, decimal major units.
      * @deprecated
@@ -506,7 +508,8 @@ export interface PricingListSalesParams {
     | 'Serialized Gold'
     | 'Holographic'
     | 'Embossed'
-    | 'Holofoil';
+    | 'Holofoil'
+    | 'Gold Stamp';
   /**
    * Return only sales of this condition: `NM`, `LP`, `MP`, `HP`, or `DMG`.
    */

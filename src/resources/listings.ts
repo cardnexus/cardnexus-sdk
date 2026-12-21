@@ -186,7 +186,8 @@ export interface ListingListParams {
     | 'Serialized Gold'
     | 'Holographic'
     | 'Embossed'
-    | 'Holofoil';
+    | 'Holofoil'
+    | 'Gold Stamp';
   /**
    * `true` returns only graded cards; `false` returns only raw cards. Omit to return both.
    */
